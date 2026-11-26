@@ -3,7 +3,9 @@
 Aplicativo Android (Java) para buscar filmes e séries na API do TMDB e organizar uma lista pessoal
 com status, nota e comentário.
 
-**Integrantes:** _(preencher nome(s))_
+**Integrantes:** 
+Diego da Silva dos Santos
+Valdeir Almeida Gomes
 
 ## Autenticação (Room / SQLite)
 1. O acesso ao app exige login local (E-mail e Senha) com cadastro armazenado via Room no banco SQLite local.
