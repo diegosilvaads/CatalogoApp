@@ -1,0 +1,3 @@
+# Copie para local.properties (o Android Studio já cria esse arquivo com sdk.dir)
+# e acrescente a sua chave do TMDB:
+TMDB_API_KEY=COLOQUE_SUA_CHAVE_AQUI

@@ -1,0 +1,90 @@
+package com.projeto.catalogo.model;
+
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
+import java.io.Serializable;
+
+/**
+ * Título (filme ou série) salvo na lista de um usuário.
+ * Também é usado como modelo de exibição para resultados da API (id = 0, status = null).
+ * A combinação (userId, tmdbId, tipo) é única: não há títulos duplicados por usuário.
+ */
+@Entity(tableName = "itens",
+        indices = {@Index(value = {"userId", "tmdbId", "tipo"}, unique = true)})
+public class ItemSalvo implements Serializable {
+
+    public static final String TIPO_FILME = "movie";
+    public static final String TIPO_SERIE = "tv";
+
+    @PrimaryKey(autoGenerate = true)
+    private long id;
+
+    @NonNull
+    private String userId = "";
+    private int tmdbId;
+    private String tipo;
+    private String titulo;
+    private String posterUrl;
+    private String sinopse;
+    private String ano;
+    private double notaTmdb;
+
+    private String status;       // FAVORITO, QUERO_VER, ASSISTIDO (null se ainda não salvo)
+    private float notaPessoal;   // 0 a 10
+    private String comentario;
+    private long dataAdicao;
+
+    public ItemSalvo() {
+    }
+
+    public String getTipoRotulo() {
+        return TIPO_FILME.equals(tipo) ? "Filme" : "Série";
+    }
+
+    public boolean estaSalvo() {
+        return id != 0 && status != null;
+    }
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+
+    @NonNull
+    public String getUserId() { return userId; }
+    public void setUserId(@NonNull String userId) { this.userId = userId; }
+
+    public int getTmdbId() { return tmdbId; }
+    public void setTmdbId(int tmdbId) { this.tmdbId = tmdbId; }
+
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
+
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+
+    public String getPosterUrl() { return posterUrl; }
+    public void setPosterUrl(String posterUrl) { this.posterUrl = posterUrl; }
+
+    public String getSinopse() { return sinopse; }
+    public void setSinopse(String sinopse) { this.sinopse = sinopse; }
+
+    public String getAno() { return ano; }
+    public void setAno(String ano) { this.ano = ano; }
+
+    public double getNotaTmdb() { return notaTmdb; }
+    public void setNotaTmdb(double notaTmdb) { this.notaTmdb = notaTmdb; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public float getNotaPessoal() { return notaPessoal; }
+    public void setNotaPessoal(float notaPessoal) { this.notaPessoal = notaPessoal; }
+
+    public String getComentario() { return comentario; }
+    public void setComentario(String comentario) { this.comentario = comentario; }
+
+    public long getDataAdicao() { return dataAdicao; }
+    public void setDataAdicao(long dataAdicao) { this.dataAdicao = dataAdicao; }
+}

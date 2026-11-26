@@ -1,0 +1,179 @@
+package com.projeto.catalogo.data;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.lifecycle.LiveData;
+
+import com.projeto.catalogo.BuildConfig;
+import com.projeto.catalogo.data.local.AppDatabase;
+import com.projeto.catalogo.data.local.ItemDao;
+import com.projeto.catalogo.data.remote.TmdbApi;
+import com.projeto.catalogo.data.remote.TmdbClient;
+import com.projeto.catalogo.data.remote.TmdbResponse;
+import com.projeto.catalogo.data.remote.TmdbResult;
+import com.projeto.catalogo.model.ItemSalvo;
+import com.projeto.catalogo.model.StatusItem;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Ponto único de acesso aos dados: API do TMDB (remoto) e Room (local).
+ * Aplica as regras de negócio de persistência (sem duplicatas, nota entre 0 e 10, etc.).
+ */
+public class ItemRepository {
+
+    private static final String IDIOMA = "pt-BR";
+    private static volatile ItemRepository instancia;
+
+    private final ItemDao dao;
+    private final TmdbApi api;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    public interface Resultado<T> {
+        void onSucesso(T dado);
+
+        void onErro(String mensagem);
+    }
+
+    private ItemRepository(Context context) {
+        this.dao = AppDatabase.getInstance(context).itemDao();
+        this.api = TmdbClient.getApi();
+    }
+
+    public static ItemRepository getInstance(Context context) {
+        if (instancia == null) {
+            synchronized (ItemRepository.class) {
+                if (instancia == null) {
+                    instancia = new ItemRepository(context.getApplicationContext());
+                }
+            }
+        }
+        return instancia;
+    }
+
+    // ---------------------------------------------------------------- API (TMDB)
+
+    public void emAlta(Resultado<List<ItemSalvo>> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        api.emAlta(BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
+    }
+
+    public void buscar(String texto, Resultado<List<ItemSalvo>> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        api.buscar(texto, BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
+    }
+
+    private boolean chaveConfigurada(Resultado<?> resultado) {
+        if (BuildConfig.TMDB_API_KEY == null || BuildConfig.TMDB_API_KEY.isEmpty()) {
+            resultado.onErro("Chave do TMDB não configurada. Adicione TMDB_API_KEY ao local.properties.");
+            return false;
+        }
+        return true;
+    }
+
+    private Callback<TmdbResponse> callback(Resultado<List<ItemSalvo>> resultado) {
+        return new Callback<TmdbResponse>() {
+            @Override
+            public void onResponse(Call<TmdbResponse> call, Response<TmdbResponse> resposta) {
+                if (resposta.isSuccessful() && resposta.body() != null) {
+                    resultado.onSucesso(converter(resposta.body()));
+                } else if (resposta.code() == 401) {
+                    resultado.onErro("Chave da API do TMDB inválida.");
+                } else {
+                    resultado.onErro("Erro ao consultar a API (código " + resposta.code() + ").");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<TmdbResponse> call, Throwable t) {
+                resultado.onErro("Sem conexão com a internet. Sua lista salva continua disponível.");
+            }
+        };
+    }
+
+    private List<ItemSalvo> converter(TmdbResponse resposta) {
+        List<ItemSalvo> itens = new ArrayList<>();
+        if (resposta.getResults() != null) {
+            for (TmdbResult r : resposta.getResults()) {
+                if (r.ehFilmeOuSerie()) {
+                    itens.add(r.paraItem());
+                }
+            }
+        }
+        return itens;
+    }
+
+    // ---------------------------------------------------------------- Room (CRUD)
+
+    /** READ: lista reativa dos itens do usuário em determinado status. */
+    public LiveData<List<ItemSalvo>> listarPorStatus(String userId, String status) {
+        return dao.listarPorStatus(userId, status);
+    }
+
+    /** READ: busca um título já salvo pelo usuário (retorna null se não existir). */
+    public void buscarSalvo(String userId, int tmdbId, String tipo, Resultado<ItemSalvo> resultado) {
+        io.execute(() -> {
+            try {
+                ItemSalvo salvo = dao.buscar(userId, tmdbId, tipo);
+                main.post(() -> resultado.onSucesso(salvo));
+            } catch (Exception e) {
+                main.post(() -> resultado.onErro("Erro ao ler o banco de dados."));
+            }
+        });
+    }
+
+    /** CREATE / UPDATE: grava o item respeitando as regras de negócio. */
+    public void salvar(ItemSalvo item, Resultado<ItemSalvo> resultado) {
+        if (item.getUserId().isEmpty()) {
+            resultado.onErro("Usuário não autenticado.");
+            return;
+        }
+        if (!StatusItem.valido(item.getStatus())) {
+            resultado.onErro("Status inválido.");
+            return;
+        }
+        if (item.getNotaPessoal() < 0 || item.getNotaPessoal() > 10) {
+            resultado.onErro("A nota deve estar entre 0 e 10.");
+            return;
+        }
+        io.execute(() -> {
+            try {
+                if (item.getId() == 0) {
+                    // Regra: um título só pode ser salvo uma vez por usuário
+                    ItemSalvo existente = dao.buscar(item.getUserId(), item.getTmdbId(), item.getTipo());
+                    if (existente != null) {
+                        item.setId(existente.getId());
+                        item.setDataAdicao(existente.getDataAdicao());
+                    }
+                }
+                if (item.getId() == 0) {
+                    item.setDataAdicao(System.currentTimeMillis());
+                    item.setId(dao.inserir(item));
+                } else {
+                    dao.atualizar(item);
+                }
+                main.post(() -> resultado.onSucesso(item));
+            } catch (Exception e) {
+                main.post(() -> resultado.onErro("Não foi possível salvar: " + e.getMessage()));
+            }
+        });
+    }
+
+    /** DELETE: remove o item da lista do usuário. */
+    public void remover(ItemSalvo item, Runnable aoConcluir) {
+        io.execute(() -> {
+            dao.remover(item);
+            main.post(aoConcluir);
+        });
+    }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Meu Catálogo</string>
+    <string name="login_subtitulo">Filmes e séries que você ama, em um só lugar.</string>
+    <string name="entrar">Entrar</string>
+    <string name="cadastrar">Cadastrar</string>
+    <string name="criar_conta">Criar nova conta</string>
+    <string name="titulo_cadastro">Criar Conta</string>
+    <string name="subtitulo_cadastro">Preencha seus dados para começar</string>
+    <string name="hint_nome">Nome completo</string>
+    <string name="hint_email">E-mail</string>
+    <string name="hint_senha">Senha</string>
+    <string name="hint_confirmar_senha">Confirmar senha</string>
+    <string name="ja_possui_conta">Já tem uma conta? Entrar</string>
+    <string name="erro_campos_obrigatorios">Preencha todos os campos obrigatórios.</string>
+    <string name="erro_senhas_diferentes">As senhas não coincidem.</string>
+    <string name="erro_email_existente">Este e-mail já está cadastrado.</string>
+    <string name="erro_login_invalido">E-mail ou senha incorretos.</string>
+    <string name="sucesso_cadastro">Cadastro realizado com sucesso!</string>
+    <string name="sair">Sair</string>
+    <string name="nav_buscar">Buscar</string>
+    <string name="nav_lista">Minha lista</string>
+    <string name="hint_busca">Buscar filmes e séries</string>
+    <string name="secao_em_alta">Em alta esta semana</string>
+    <string name="secao_resultados">Resultados da busca</string>
+    <string name="atribuicao_tmdb">Dados fornecidos pelo TMDB</string>
+    <string name="tab_favoritos">Favoritos</string>
+    <string name="tab_quero_ver">Quero ver</string>
+    <string name="tab_assistidos">Assistidos</string>
+    <string name="lista_vazia">Nada por aqui ainda. Busque um título e salve na sua lista.</string>
+    <string name="minha_lista">Minha lista</string>
+    <string name="status_favorito">Favorito</string>
+    <string name="status_quero_ver">Quero ver</string>
+    <string name="status_assistido">Assistido</string>
+    <string name="sua_nota">Sua nota</string>
+    <string name="hint_comentario">Seu comentário (opcional)</string>
+    <string name="salvar">Salvar na minha lista</string>
+    <string name="remover">Remover da lista</string>
+    <string name="confirmar_remocao">Remover este título da sua lista?</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="confirmar">Remover</string>
+</resources>

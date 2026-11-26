@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Sombra/Glow posterior -->
+    <path
+        android:fillColor="#3B82F6"
+        android:fillAlpha="0.3"
+        android:pathData="M28,44 h52 a6,6 0 0,1 6,6 v30 a6,6 0 0,1 -6,6 h-52 a6,6 0 0,1 -6,-6 v-30 a6,6 0 0,1 6,-6 z" />
+
+    <!-- Corpo da Claquete de Cinema -->
+    <path
+        android:fillColor="#1E1B4B"
+        android:pathData="M30,46 h48 a4,4 0 0,1 4,4 v26 a4,4 0 0,1 -4,4 h-48 a4,4 0 0,1 -4,-4 v-26 a4,4 0 0,1 4,-4 z" />
+
+    <!-- Borda do corpo -->
+    <path
+        android:fillColor="#6366F1"
+        android:pathData="M30,46 h48 a4,4 0 0,1 4,4 v2 a0,0 0 0,1 0,0 h-56 a0,0 0 0,1 0,0 v-2 a4,4 0 0,1 4,-4 z" />
+
+    <!-- Topo articulado da Claquete (inclinado/aberto) -->
+    <group
+        android:pivotX="30"
+        android:pivotY="42"
+        android:rotation="-12">
+        <!-- Barra superior -->
+        <path
+            android:fillColor="#312E81"
+            android:pathData="M28,32 h52 a3,3 0 0,1 3,3 v10 a3,3 0 0,1 -3,3 h-52 a3,3 0 0,1 -3,-3 v-10 a3,3 0 0,1 3,-3 z" />
+
+        <!-- Listras pretas/brancas de cinema -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34,32 l8,16 h-5 l-8,-16 z M48,32 l8,16 h-5 l-8,-16 z M62,32 l8,16 h-5 l-8,-16 z M76,32 l5,10 v6 h-3 l-8,-16 z" />
+    </group>
+
+    <!-- Botão de Play Dourado no Centro da Claquete -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M48,54 L66,63 L48,72 Z" />
+
+    <!-- Estrela de avaliação acima do Play -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M54,49 L55.5,52 L59,52.3 L56.3,54.6 L57.1,58 L54,56.2 L50.9,58 L51.7,54.6 L49,52.3 L52.5,52 Z" />
+
+</vector>
