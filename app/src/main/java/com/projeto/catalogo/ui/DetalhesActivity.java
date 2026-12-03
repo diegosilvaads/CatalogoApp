@@ -1,6 +1,7 @@
 package com.projeto.catalogo.ui;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
@@ -15,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.ItemRepository;
 import com.projeto.catalogo.model.ItemSalvo;
@@ -35,6 +37,7 @@ public class DetalhesActivity extends AppCompatActivity {
     private RadioGroup rgStatus;
     private RatingBar ratingBar;
     private TextView tvNota;
+    private TextInputLayout layoutComentario;
     private TextInputEditText campoComentario;
     private Button btnSalvar;
     private Button btnRemover;
@@ -57,6 +60,7 @@ public class DetalhesActivity extends AppCompatActivity {
         rgStatus = findViewById(R.id.rgStatus);
         ratingBar = findViewById(R.id.ratingBar);
         tvNota = findViewById(R.id.tvNota);
+        layoutComentario = findViewById(R.id.layoutComentario);
         campoComentario = findViewById(R.id.campoComentario);
         btnSalvar = findViewById(R.id.btnSalvar);
         btnRemover = findViewById(R.id.btnRemover);
@@ -64,6 +68,10 @@ public class DetalhesActivity extends AppCompatActivity {
         preencherDadosDoTitulo();
         atualizarTextoNota(0f);
         ratingBar.setOnRatingBarChangeListener((rb, nota, usuario) -> atualizarTextoNota(nota * 2f));
+
+        // Alterna visibilidade da nota e comentário apenas quando "Assistido" estiver selecionado
+        rgStatus.setOnCheckedChangeListener((group, checkedId) -> atualizarVisibilidadeAvaliacao(checkedId));
+        atualizarVisibilidadeAvaliacao(rgStatus.getCheckedRadioButtonId());
 
         // Se o título já está salvo, carrega status/nota/comentário atuais
         repositorio.buscarSalvo(Sessao.getUserId(this), item.getTmdbId(), item.getTipo(),
@@ -97,6 +105,14 @@ public class DetalhesActivity extends AppCompatActivity {
         Glide.with(this).load(item.getPosterUrl()).into((ImageView) findViewById(R.id.imgPoster));
     }
 
+    private void atualizarVisibilidadeAvaliacao(int checkedId) {
+        boolean eAssistido = (checkedId == R.id.rbAssistido);
+        int visibilidade = eAssistido ? View.VISIBLE : View.GONE;
+        tvNota.setVisibility(visibilidade);
+        ratingBar.setVisibility(visibilidade);
+        layoutComentario.setVisibility(visibilidade);
+    }
+
     private void aplicarItemSalvo(ItemSalvo dado) {
         if (StatusItem.FAVORITO.equals(dado.getStatus())) {
             rgStatus.check(R.id.rbFavorito);
@@ -107,7 +123,7 @@ public class DetalhesActivity extends AppCompatActivity {
         }
         ratingBar.setRating(dado.getNotaPessoal() / 2f);
         campoComentario.setText(dado.getComentario());
-        btnRemover.setVisibility(android.view.View.VISIBLE);
+        btnRemover.setVisibility(View.VISIBLE);
     }
 
     private void atualizarTextoNota(float nota) {
@@ -125,10 +141,19 @@ public class DetalhesActivity extends AppCompatActivity {
     private void salvar() {
         ItemSalvo alvo = salvo != null ? salvo : item;
         alvo.setUserId(Sessao.getUserId(this));
-        alvo.setStatus(statusSelecionado());
-        alvo.setNotaPessoal(ratingBar.getRating() * 2f);
-        alvo.setComentario(campoComentario.getText() == null
-                ? "" : campoComentario.getText().toString().trim());
+
+        String status = statusSelecionado();
+        alvo.setStatus(status);
+
+        // Se for "Assistido", salva a nota pessoal e o comentário; caso contrário, limpa esses dados
+        if (StatusItem.ASSISTIDO.equals(status)) {
+            alvo.setNotaPessoal(ratingBar.getRating() * 2f);
+            alvo.setComentario(campoComentario.getText() == null
+                    ? "" : campoComentario.getText().toString().trim());
+        } else {
+            alvo.setNotaPessoal(0f);
+            alvo.setComentario("");
+        }
 
         repositorio.salvar(alvo, new ItemRepository.Resultado<ItemSalvo>() {
             @Override

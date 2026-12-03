@@ -21,7 +21,7 @@ Valdeir Almeida Gomes
 7. Cada título salvo possui um status: **Favorito**, **Quero ver** ou **Assistido** (um por título).
 8. Cada usuário enxerga somente os itens que salvou (filtro por `userId`).
 9. Um título (identificado por `tmdbId` + tipo) só pode ser salvo **uma vez por usuário**; salvar de novo atualiza o registro existente.
-10. A nota pessoal vai de **0 a 10** (passo de 1 ponto, via 5 estrelas com meio ponto).
+10. A nota pessoal e o comentário só podem ser preenchidos quando o status for **Assistido**. A nota vai de **0 a 10** (passo de 1 ponto, via 5 estrelas com meio ponto).
 11. O comentário é opcional e limitado a 500 caracteres.
 12. Operações CRUD: **Create** (salvar), **Read** (listar por status e buscar item), **Update** (alterar status, nota e comentário), **Delete** (remover da lista, com confirmação).
 13. Alterar o status para "Assistido" move o item para a aba Assistidos.
