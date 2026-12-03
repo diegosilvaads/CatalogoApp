@@ -1,22 +1,22 @@
-# Meu Catálogo (Android / Java)
+# Meu Catálogo — Rede Social de Filmes (Android / Java)
 
-Catálogo de filmes e séries: busca na API do TMDB, lista pessoal e autenticação local de usuários salvas com Room (SQLite).
+Rede social cinematográfica e catálogo pessoal de filmes e séries: busca na API do TMDB, lista pessoal, perfis de usuários com estatísticas, feed social comunitário e sistema de seguidores, tudo utilizando Room (SQLite).
 
-**Arquitetura:** MVVM + Repository — `model` (entidades Room: `ItemSalvo` e `Usuario`), `data` (Room + Retrofit + Repository), `ui` (Activities, Fragments, ViewModel, Adapter), `util`.
+**Arquitetura:** MVVM + Repository — `model` (entidades Room: `ItemSalvo`, `Usuario`, `Seguidor`, `Postagem`), `data` (Room + Retrofit + Repositories), `ui` (Activities, Fragments, Adapters), `util`.
+
+## Funcionalidades da Rede Social
+1. **Perfil do Usuário:** Nome, e-mail, biografia editável, estatísticas de filmes assistidos, favoritos, seguidores e seguindo.
+2. **Feed Social Comunitário:** Publicação de resenhas e opiniões com avaliação e vínculo a filmes/séries.
+3. **Interação com a Comunidade:** Visualização do perfil de outros membros e sistema de **Seguir / Deixar de Seguir**.
+4. **Autenticação Local (Room):** Cadastro e login local persistente via `SharedPreferences`.
 
 ## Como rodar
 
 ### 1. Chave do TMDB
-1. Crie conta em https://www.themoviedb.org e gere uma chave em *Configurações → API* (v3 auth).
-2. No arquivo `local.properties` (raiz do projeto), acrescente:
+1. No arquivo `local.properties` (raiz do projeto), adicione:
    ```
    TMDB_API_KEY=sua_chave_aqui
    ```
 
-### 2. Autenticação Local (Room)
-- O aplicativo utiliza cadastro e login de usuários salvos localmente via Room (SQLite).
-- Na primeira execução, acesse **Criar nova conta** para registrar seu nome, e-mail e senha.
-- A sessão fica salva no aparelho e você pode encerrá-la a qualquer momento pelo menu **Sair**.
-
-### 3. Executar
-- Abra a pasta no Android Studio, aguarde o *Gradle Sync* e execute no emulador ou dispositivo físico.
+### 2. Executar
+- Abra o projeto no Android Studio, sincronize com o Gradle e execute no emulador ou dispositivo físico.

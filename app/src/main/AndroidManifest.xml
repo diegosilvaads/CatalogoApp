@@ -23,6 +23,8 @@
         <activity android:name=".ui.MainActivity" android:exported="false" />
         <activity android:name=".ui.CadastroActivity" android:exported="false" />
         <activity android:name=".ui.DetalhesActivity" android:exported="false" />
+        <activity android:name=".ui.PerfilOutroUsuarioActivity" android:exported="false" />
+        <activity android:name=".ui.CriarPostagemActivity" android:exported="false" />
     </application>
 
 </manifest>

@@ -20,6 +20,8 @@
     <string name="sair">Sair</string>
     <string name="nav_buscar">Buscar</string>
     <string name="nav_lista">Minha lista</string>
+    <string name="nav_feed">Feed Social</string>
+    <string name="nav_perfil">Meu Perfil</string>
     <string name="hint_busca">Buscar filmes e séries</string>
     <string name="secao_em_alta">Em alta esta semana</string>
     <string name="secao_resultados">Resultados da busca</string>
@@ -39,4 +41,24 @@
     <string name="confirmar_remocao">Remover este título da sua lista?</string>
     <string name="cancelar">Cancelar</string>
     <string name="confirmar">Remover</string>
+
+    <!-- Rede Social e Perfil -->
+    <string name="titulo_feed">Feed Cineasta</string>
+    <string name="titulo_perfil">Meu Perfil</string>
+    <string name="editar_perfil">Editar Perfil</string>
+    <string name="hint_bio">Biografia / Sobre você (ex: fã de ficção científica...)</string>
+    <string name="assistidos">Assistidos</string>
+    <string name="favoritos">Favoritos</string>
+    <string name="seguidores">Seguidores</string>
+    <string name="seguindo">Seguindo</string>
+    <string name="btn_seguir">Seguir</string>
+    <string name="btn_seguindo">Seguindo</string>
+    <string name="nova_postagem">Nova Publicação</string>
+    <string name="hint_postagem">Compartilhe sua opinião sobre um filme ou série...</string>
+    <string name="publicar">Publicar</string>
+    <string name="vazio_feed">Nenhuma publicação ainda. Seja o primeiro a postar!</string>
+    <string name="vazio_postagens_usuario">Nenhuma publicação encontrada.</string>
+    <string name="membros_comunidade">Membros da Comunidade</string>
+    <string name="sucesso_postagem">Publicação realizada com sucesso!</string>
+    <string name="sucesso_perfil_atualizado">Perfil atualizado!</string>
 </resources>

@@ -24,6 +24,10 @@ public class Usuario implements Serializable {
     @NonNull
     private String senha = "";
 
+    private String bio = "";
+    private String avatarUrl = "";
+    private long dataCadastro;
+
     public Usuario() {
     }
 
@@ -31,6 +35,7 @@ public class Usuario implements Serializable {
         this.nome = nome;
         this.email = email;
         this.senha = senha;
+        this.dataCadastro = System.currentTimeMillis();
     }
 
     public long getId() {
@@ -66,5 +71,29 @@ public class Usuario implements Serializable {
 
     public void setSenha(@NonNull String senha) {
         this.senha = senha;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    public long getDataCadastro() {
+        return dataCadastro;
+    }
+
+    public void setDataCadastro(long dataCadastro) {
+        this.dataCadastro = dataCadastro;
     }
 }

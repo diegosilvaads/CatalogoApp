@@ -1,7 +1,6 @@
-# Meu Catálogo — Regras de Negócio
+# Meu Catálogo — Regras de Negócio da Rede Social
 
-Aplicativo Android (Java) para buscar filmes e séries na API do TMDB e organizar uma lista pessoal
-com status, nota e comentário.
+Aplicativo Android (Java) para buscar filmes e séries na API do TMDB, organizar uma lista pessoal e interagir em uma rede social de cineastas.
 
 **Integrantes:** 
 Diego da Silva dos Santos
@@ -17,7 +16,7 @@ Valdeir Almeida Gomes
 5. Se a busca for enviada vazia, o app volta a exibir os títulos em alta.
 6. Sem internet ou com erro na API, o app informa o problema; a lista salva continua acessível (Room).
 
-## Lista pessoal (Room / SQLite)
+## Lista Pessoal (Room / SQLite)
 7. Cada título salvo possui um status: **Favorito**, **Quero ver** ou **Assistido** (um por título).
 8. Cada usuário enxerga somente os itens que salvou (filtro por `userId`).
 9. Um título (identificado por `tmdbId` + tipo) só pode ser salvo **uma vez por usuário**; salvar de novo atualiza o registro existente.
@@ -25,6 +24,11 @@ Valdeir Almeida Gomes
 11. O comentário é opcional e limitado a 500 caracteres.
 12. Operações CRUD: **Create** (salvar), **Read** (listar por status e buscar item), **Update** (alterar status, nota e comentário), **Delete** (remover da lista, com confirmação).
 13. Alterar o status para "Assistido" move o item para a aba Assistidos.
+
+## Rede Social e Perfis
+14. **Perfil do Usuário:** Apresenta nome, e-mail, biografia editável, contagem de assistidos, favoritos, seguidores e seguindo.
+15. **Feed Social:** Publicações comunitárias sobre cinema com texto, nota opcional e vínculo a títulos.
+16. **Seguidores:** Permite seguir outros membros da comunidade e acompanhar suas atividades.
 
 ## Créditos
 Dados e imagens fornecidos pelo TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.

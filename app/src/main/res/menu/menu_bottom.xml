@@ -8,4 +8,12 @@
         android:id="@+id/nav_lista"
         android:icon="@drawable/ic_bookmark"
         android:title="@string/nav_lista" />
+    <item
+        android:id="@+id/nav_feed"
+        android:icon="@drawable/ic_feed"
+        android:title="@string/nav_feed" />
+    <item
+        android:id="@+id/nav_perfil"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_perfil" />
 </menu>
