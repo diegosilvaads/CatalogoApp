@@ -3,18 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
+    android:layout_marginHorizontal="8dp"
     android:layout_marginVertical="6dp"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="12dp"
     app:cardElevation="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
-        <!-- Cabeçalho com Nome do Usuário e Data -->
+        <!-- Cabeçalho Estilo Facebook: Avatar + Nome + Data -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -23,16 +23,17 @@
 
             <ImageView
                 android:id="@+id/imgAvatarUsuario"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@drawable/ic_person"
-                app:tint="?attr/colorPrimary"
-                android:contentDescription="@null" />
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/ic_person"
+                android:backgroundTint="?attr/colorPrimaryContainer"
+                android:contentDescription="@null"
+                android:padding="4dp" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -41,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -50,6 +51,18 @@
                     android:layout_height="wrap_content"
                     android:textSize="12sp" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tagCategoria"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#206366F1"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="🍿 Cineasta"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Texto da Publicação -->
@@ -57,7 +70,7 @@
             android:id="@+id/tvTextoPostagem"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:textColor="?attr/colorOnSurface"
             android:textSize="15sp" />
 
@@ -65,8 +78,8 @@
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imgFotoPostagem"
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="240dp"
+            android:layout_marginTop="10dp"
             android:scaleType="centerCrop"
             android:visibility="gone"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
@@ -76,7 +89,7 @@
             android:id="@+id/containerFilme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="#12888888"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -87,8 +100,8 @@
                 android:id="@+id/imgPosterFilme"
                 android:layout_width="50dp"
                 android:layout_height="75dp"
-                android:scaleType="centerCrop"
-                android:contentDescription="@null" />
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -114,18 +127,42 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Divisor sutil -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:background="#15888888" />
-
-        <!-- Rodapé de Ações Sociais: Curtir e Comentar -->
+        <!-- Barra de Métricas Estilo Facebook: Curtidas e Comentários -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvMetricaCurtidas"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="❤️ 0 curtidas"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvMetricaComentarios"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 comentários"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Divisor sutil Estilo Facebook -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
             android:layout_marginTop="8dp"
+            android:background="#18888888" />
+
+        <!-- Barra de Ações Tripla (Facebook Style): Curtir, Comentar e Compartilhar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -135,6 +172,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -142,19 +180,20 @@
 
                 <ImageView
                     android:id="@+id/imgCurtir"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_favorite_border"
-                    app:tint="?attr/colorOnSurfaceVariant"
-                    android:contentDescription="@null" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
                 <TextView
-                    android:id="@+id/tvNumCurtidas"
+                    android:id="@+id/tvLabelCurtir"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="0"
-                    android:textSize="14sp" />
+                    android:text="Curtir"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Botão Comentar -->
@@ -163,25 +202,54 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingVertical="8dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_comment"
-                    app:tint="?attr/colorOnSurfaceVariant"
-                    android:contentDescription="@null" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
                 <TextView
-                    android:id="@+id/tvNumComentarios"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="0"
-                    android:textSize="14sp" />
+                    android:text="Comentar"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Botão Compartilhar -->
+            <LinearLayout
+                android:id="@+id/btnCompartilhar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingVertical="8dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_share"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="Compartilhar"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

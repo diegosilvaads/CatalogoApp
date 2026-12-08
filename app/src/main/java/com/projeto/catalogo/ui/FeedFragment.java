@@ -18,7 +18,7 @@ import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.SocialRepository;
 import com.projeto.catalogo.util.Sessao;
 
-/** Fragmento do Feed Social comunitário. */
+/** Fragmento do Feed Social comunitário estilo Facebook. */
 public class FeedFragment extends Fragment {
 
     private SocialRepository socialRepo;
@@ -41,9 +41,16 @@ public class FeedFragment extends Fragment {
         tvVazioFeed = view.findViewById(R.id.tvVazioFeed);
         RecyclerView recyclerFeed = view.findViewById(R.id.recyclerFeed);
         FloatingActionButton fabNovaPostagem = view.findViewById(R.id.fabNovaPostagem);
+        View cardCriarPostagemTop = view.findViewById(R.id.cardCriarPostagemTop);
+        TextView tvPrompt = view.findViewById(R.id.tvPromptCriarPostagem);
 
         String meuIdStr = Sessao.getUserId(requireContext());
         long meuId = meuIdStr.isEmpty() ? 0 : Long.parseLong(meuIdStr);
+        String meuNome = Sessao.getUserNome(requireContext());
+
+        if (tvPrompt != null && !meuNome.isEmpty()) {
+            tvPrompt.setText("No que você está pensando, " + meuNome.split(" ")[0] + "?");
+        }
 
         adapter = new PostagemAdapter(usuarioId -> {
             if (usuarioId != meuId) {
@@ -56,8 +63,13 @@ public class FeedFragment extends Fragment {
         recyclerFeed.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerFeed.setAdapter(adapter);
 
-        fabNovaPostagem.setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), CriarPostagemActivity.class)));
+        View.OnClickListener abrirCriarPostagem = v ->
+                startActivity(new Intent(requireContext(), CriarPostagemActivity.class));
+
+        if (cardCriarPostagemTop != null) {
+            cardCriarPostagemTop.setOnClickListener(abrirCriarPostagem);
+        }
+        fabNovaPostagem.setOnClickListener(abrirCriarPostagem);
 
         socialRepo.listarFeedGeral().observe(getViewLifecycleOwner(), lista -> {
             adapter.setPostagens(lista);

@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Adapter para exibir postagens, mídias, curtidas e comentários no Feed Social. */
+/** Adapter para exibir postagens e resenhas no Feed Social estilo Facebook. */
 public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.PostagemViewHolder> {
 
     public interface OnUsuarioClickListener {
@@ -102,20 +102,29 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             holder.containerFilme.setVisibility(View.GONE);
         }
 
-        // Configuração de Curtidas e Comentários com LiveData
+        // Configuração da Barra de Métricas estilo Facebook com LiveData
         if (context instanceof LifecycleOwner) {
             LifecycleOwner owner = (LifecycleOwner) context;
 
             socialRepo.contarCurtidas(item.getId()).observe(owner,
-                    qtd -> holder.tvNumCurtidas.setText(String.valueOf(qtd != null ? qtd : 0)));
+                    qtd -> {
+                        int count = (qtd != null ? qtd : 0);
+                        holder.tvMetricaCurtidas.setText(String.format(Locale.getDefault(), "❤️ %d %s",
+                                count, count == 1 ? "curtida" : "curtidas"));
+                    });
 
             socialRepo.contarComentarios(item.getId()).observe(owner,
-                    qtd -> holder.tvNumComentarios.setText(String.valueOf(qtd != null ? qtd : 0)));
+                    qtd -> {
+                        int count = (qtd != null ? qtd : 0);
+                        holder.tvMetricaComentarios.setText(String.format(Locale.getDefault(), "%d %s",
+                                count, count == 1 ? "comentário" : "comentários"));
+                    });
 
             if (usuarioIdLogado != 0) {
                 socialRepo.isCurtido(item.getId(), usuarioIdLogado).observe(owner, qtd -> {
                     boolean curtiu = (qtd != null && qtd > 0);
                     holder.imgCurtir.setImageResource(curtiu ? R.drawable.ic_favorite_filled : R.drawable.ic_favorite_border);
+                    holder.tvLabelCurtir.setTextColor(context.getColor(curtiu ? com.google.android.material.R.color.design_default_color_error : com.google.android.material.R.color.design_default_color_primary));
                 });
             }
         }
@@ -127,6 +136,20 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
         });
 
         holder.btnComentar.setOnClickListener(v -> abrirComentarios(context, item));
+
+        // Ação de Compartilhamento NATIVO (Estilo Facebook)
+        holder.btnCompartilhar.setOnClickListener(v -> {
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            StringBuilder sb = new StringBuilder();
+            sb.append(item.getNomeUsuario()).append(" publicou no Meu Catálogo:\n\n");
+            sb.append(item.getTexto());
+            if (item.getTituloFilme() != null && !item.getTituloFilme().isEmpty()) {
+                sb.append("\n\n🎬 Filme/Série: ").append(item.getTituloFilme());
+            }
+            shareIntent.putExtra(Intent.EXTRA_TEXT, sb.toString());
+            context.startActivity(Intent.createChooser(shareIntent, "Compartilhar publicação via"));
+        });
     }
 
     private void abrirComentarios(Context context, Postagem item) {
@@ -153,12 +176,15 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
         TextView tvTituloFilme;
         TextView tvNotaPostagem;
 
+        TextView tvMetricaCurtidas;
+        TextView tvMetricaComentarios;
+
         View btnCurtir;
         ImageView imgCurtir;
-        TextView tvNumCurtidas;
+        TextView tvLabelCurtir;
 
         View btnComentar;
-        TextView tvNumComentarios;
+        View btnCompartilhar;
 
         public PostagemViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -172,12 +198,15 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             tvTituloFilme = itemView.findViewById(R.id.tvTituloFilme);
             tvNotaPostagem = itemView.findViewById(R.id.tvNotaPostagem);
 
+            tvMetricaCurtidas = itemView.findViewById(R.id.tvMetricaCurtidas);
+            tvMetricaComentarios = itemView.findViewById(R.id.tvMetricaComentarios);
+
             btnCurtir = itemView.findViewById(R.id.btnCurtir);
             imgCurtir = itemView.findViewById(R.id.imgCurtir);
-            tvNumCurtidas = itemView.findViewById(R.id.tvNumCurtidas);
+            tvLabelCurtir = itemView.findViewById(R.id.tvLabelCurtir);
 
             btnComentar = itemView.findViewById(R.id.btnComentar);
-            tvNumComentarios = itemView.findViewById(R.id.tvNumComentarios);
+            btnCompartilhar = itemView.findViewById(R.id.btnCompartilhar);
         }
     }
 }
