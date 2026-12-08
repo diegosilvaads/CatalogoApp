@@ -37,7 +37,7 @@
                     android:gravity="top"
                     android:inputType="textMultiLine|textCapSentences"
                     android:maxLength="1000"
-                    android:minLines="5" />
+                    android:minLines="4" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Título do Filme/Série (Opcional) -->
@@ -72,11 +72,75 @@
                 android:numStars="5"
                 android:stepSize="0.5" />
 
+            <!-- Seção de Anexo de Mídia/Foto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Anexar Foto"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCamera"
+                    style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Câmera"
+                    app:icon="@drawable/ic_camera" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGaleria"
+                    style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Galeria"
+                    app:icon="@drawable/ic_image" />
+            </LinearLayout>
+
+            <!-- Card de Pré-visualização da Foto -->
+            <FrameLayout
+                android:id="@+id/containerPreviewFoto"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/imgPreviewFoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="@null" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRemoverFoto"
+                    style="@style/Widget.Material3.Button.IconButton.Filled"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="8dp"
+                    app:icon="@drawable/ic_arrow_back"
+                    app:iconTint="#FFFFFF"
+                    app:backgroundTint="#88000000" />
+            </FrameLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPublicar"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="28dp"
                 android:text="@string/publicar" />
         </LinearLayout>
     </ScrollView>

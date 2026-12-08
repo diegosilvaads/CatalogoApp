@@ -1,30 +1,61 @@
 package com.projeto.catalogo.ui;
 
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.SocialRepository;
 import com.projeto.catalogo.model.Postagem;
+import com.projeto.catalogo.util.MidiaUtils;
 import com.projeto.catalogo.util.Sessao;
 
-/** Activity para criar e publicar uma nova resenha/postagem na rede social. */
+/** Activity para criar e publicar uma nova resenha/postagem na rede social (com foto de Câmera/Galeria). */
 public class CriarPostagemActivity extends AppCompatActivity {
 
     private EditText editTextoPostagem;
     private EditText editTituloFilme;
     private RatingBar ratingBarPostagem;
     private Button btnPublicar;
+    private Button btnCamera;
+    private Button btnGaleria;
+    private View containerPreviewFoto;
+    private ImageView imgPreviewFoto;
+    private View btnRemoverFoto;
 
     private SocialRepository socialRepo;
     private long usuarioId;
     private String nomeUsuario;
+
+    private Uri uriFotoCameraTemp;
+    private String caminhoFotoSelecionadaLocal;
+
+    private final ActivityResultLauncher<String> launcherGaleria =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    caminhoFotoSelecionadaLocal = MidiaUtils.salvarFotoLocal(this, uri);
+                    exibirPreviewFoto(caminhoFotoSelecionadaLocal);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> launcherCamera =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), sucesso -> {
+                if (Boolean.TRUE.equals(sucesso) && uriFotoCameraTemp != null) {
+                    caminhoFotoSelecionadaLocal = MidiaUtils.salvarFotoLocal(this, uriFotoCameraTemp);
+                    exibirPreviewFoto(caminhoFotoSelecionadaLocal);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,7 +83,40 @@ public class CriarPostagemActivity extends AppCompatActivity {
         ratingBarPostagem = findViewById(R.id.ratingBarPostagem);
         btnPublicar = findViewById(R.id.btnPublicar);
 
+        btnCamera = findViewById(R.id.btnCamera);
+        btnGaleria = findViewById(R.id.btnGaleria);
+        containerPreviewFoto = findViewById(R.id.containerPreviewFoto);
+        imgPreviewFoto = findViewById(R.id.imgPreviewFoto);
+        btnRemoverFoto = findViewById(R.id.btnRemoverFoto);
+
+        btnGaleria.setOnClickListener(v -> launcherGaleria.launch("image/*"));
+        btnCamera.setOnClickListener(v -> abrirCamera());
+        btnRemoverFoto.setOnClickListener(v -> removerFoto());
+
         btnPublicar.setOnClickListener(v -> publicar());
+    }
+
+    private void abrirCamera() {
+        uriFotoCameraTemp = MidiaUtils.criarUriFotoTemp(this);
+        if (uriFotoCameraTemp != null) {
+            launcherCamera.launch(uriFotoCameraTemp);
+        } else {
+            Toast.makeText(this, "Erro ao preparar arquivo para foto.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void exibirPreviewFoto(String caminhoFoto) {
+        if (caminhoFoto != null && !caminhoFoto.isEmpty()) {
+            containerPreviewFoto.setVisibility(View.VISIBLE);
+            Glide.with(this).load(caminhoFoto).into(imgPreviewFoto);
+        } else {
+            removerFoto();
+        }
+    }
+
+    private void removerFoto() {
+        caminhoFotoSelecionadaLocal = null;
+        containerPreviewFoto.setVisibility(View.GONE);
     }
 
     private void publicar() {
@@ -73,6 +137,9 @@ public class CriarPostagemActivity extends AppCompatActivity {
         p.setTexto(texto);
         p.setTituloFilme(tituloFilme);
         p.setNota(nota);
+        if (caminhoFotoSelecionadaLocal != null) {
+            p.setImagemPostagemUrl(caminhoFotoSelecionadaLocal);
+        }
 
         socialRepo.criarPostagem(p, () -> {
             Toast.makeText(CriarPostagemActivity.this, R.string.sucesso_postagem, Toast.LENGTH_SHORT).show();

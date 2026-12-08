@@ -25,6 +25,7 @@ public class Postagem implements Serializable {
 
     @NonNull
     private String texto = "";
+    private String imagemPostagemUrl = "";
     private float nota;
     private long dataCriacao;
 
@@ -104,6 +105,14 @@ public class Postagem implements Serializable {
 
     public void setTexto(@NonNull String texto) {
         this.texto = texto;
+    }
+
+    public String getImagemPostagemUrl() {
+        return imagemPostagemUrl;
+    }
+
+    public void setImagemPostagemUrl(String imagemPostagemUrl) {
+        this.imagemPostagemUrl = imagemPostagemUrl;
     }
 
     public float getNota() {

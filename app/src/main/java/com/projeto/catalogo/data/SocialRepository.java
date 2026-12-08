@@ -7,9 +7,13 @@ import android.os.Looper;
 import androidx.lifecycle.LiveData;
 
 import com.projeto.catalogo.data.local.AppDatabase;
+import com.projeto.catalogo.data.local.ComentarioPostagemDao;
+import com.projeto.catalogo.data.local.CurtidaDao;
 import com.projeto.catalogo.data.local.PostagemDao;
 import com.projeto.catalogo.data.local.SeguidorDao;
 import com.projeto.catalogo.data.local.UsuarioDao;
+import com.projeto.catalogo.model.ComentarioPostagem;
+import com.projeto.catalogo.model.Curtida;
 import com.projeto.catalogo.model.Postagem;
 import com.projeto.catalogo.model.Seguidor;
 import com.projeto.catalogo.model.Usuario;
@@ -18,7 +22,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Repositório de dados para a rede social, postagens e interações de seguidores. */
+/** Repositório de dados para a rede social, postagens, curtidas, comentários e seguidores. */
 public class SocialRepository {
 
     private static volatile SocialRepository instancia;
@@ -26,6 +30,8 @@ public class SocialRepository {
     private final UsuarioDao usuarioDao;
     private final SeguidorDao seguidorDao;
     private final PostagemDao postagemDao;
+    private final CurtidaDao curtidaDao;
+    private final ComentarioPostagemDao comentarioDao;
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -38,6 +44,8 @@ public class SocialRepository {
         this.usuarioDao = db.usuarioDao();
         this.seguidorDao = db.seguidorDao();
         this.postagemDao = db.postagemDao();
+        this.curtidaDao = db.curtidaDao();
+        this.comentarioDao = db.comentarioPostagemDao();
     }
 
     public static SocialRepository getInstance(Context context) {
@@ -73,6 +81,22 @@ public class SocialRepository {
 
     public LiveData<Integer> contarSeguindo(long usuarioId) {
         return seguidorDao.contarSeguindo(usuarioId);
+    }
+
+    public LiveData<Integer> isCurtido(long postagemId, long usuarioId) {
+        return curtidaDao.isCurtido(postagemId, usuarioId);
+    }
+
+    public LiveData<Integer> contarCurtidas(long postagemId) {
+        return curtidaDao.contarCurtidas(postagemId);
+    }
+
+    public LiveData<Integer> contarComentarios(long postagemId) {
+        return comentarioDao.contarComentarios(postagemId);
+    }
+
+    public LiveData<List<ComentarioPostagem>> listarComentarios(long postagemId) {
+        return comentarioDao.listarPorPostagem(postagemId);
     }
 
     public void buscarUsuarioPorId(long usuarioId, Callback<Usuario> callback) {
@@ -122,6 +146,30 @@ public class SocialRepository {
         executor.execute(() -> {
             int count = seguidorDao.isSeguindo(seguidorId, seguidoId);
             mainHandler.post(() -> callback.onResultado(count > 0));
+        });
+    }
+
+    public void alternarCurtida(long postagemId, long usuarioId, Runnable aoConcluir) {
+        executor.execute(() -> {
+            int jaCurtido = curtidaDao.isCurtidoSync(postagemId, usuarioId);
+            Curtida c = new Curtida(postagemId, usuarioId);
+            if (jaCurtido > 0) {
+                curtidaDao.descurtir(c);
+            } else {
+                curtidaDao.curtir(c);
+            }
+            if (aoConcluir != null) {
+                mainHandler.post(aoConcluir);
+            }
+        });
+    }
+
+    public void adicionarComentario(ComentarioPostagem comentario, Runnable aoConcluir) {
+        executor.execute(() -> {
+            comentarioDao.inserir(comentario);
+            if (aoConcluir != null) {
+                mainHandler.post(aoConcluir);
+            }
         });
     }
 }
