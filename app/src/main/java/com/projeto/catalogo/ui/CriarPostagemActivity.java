@@ -1,5 +1,7 @@
 package com.projeto.catalogo.ui;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -12,6 +14,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -40,6 +43,15 @@ public class CriarPostagemActivity extends AppCompatActivity {
 
     private Uri uriFotoCameraTemp;
     private String caminhoFotoSelecionadaLocal;
+
+    private final ActivityResultLauncher<String> requestCameraPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (Boolean.TRUE.equals(isGranted)) {
+                    abrirCameraInterno();
+                } else {
+                    Toast.makeText(this, "Permissão de câmera é necessária para tirar fotos.", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     private final ActivityResultLauncher<String> launcherGaleria =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -97,6 +109,15 @@ public class CriarPostagemActivity extends AppCompatActivity {
     }
 
     private void abrirCamera() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            abrirCameraInterno();
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void abrirCameraInterno() {
         uriFotoCameraTemp = MidiaUtils.criarUriFotoTemp(this);
         if (uriFotoCameraTemp != null) {
             launcherCamera.launch(uriFotoCameraTemp);
