@@ -8,12 +8,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.SocialRepository;
 import com.projeto.catalogo.model.Postagem;
@@ -61,6 +63,13 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
 
         holder.tvNomeUsuario.setText(item.getNomeUsuario());
 
+        // Foto do Avatar
+        if (item.getAvatarUsuario() != null && !item.getAvatarUsuario().isEmpty()) {
+            Glide.with(context).load(item.getAvatarUsuario()).circleCrop().into(holder.imgAvatarUsuario);
+        } else {
+            holder.imgAvatarUsuario.setImageResource(R.drawable.ic_person);
+        }
+
         CharSequence dataFormatada = DateUtils.getRelativeTimeSpanString(
                 item.getDataCriacao(),
                 System.currentTimeMillis(),
@@ -73,6 +82,23 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             View.OnClickListener clickListener = v -> usuarioClickListener.onUsuarioClick(item.getUsuarioId());
             holder.tvNomeUsuario.setOnClickListener(clickListener);
             holder.imgAvatarUsuario.setOnClickListener(clickListener);
+        }
+
+        // Opção de excluir se a postagem for do usuário logado
+        if (usuarioIdLogado != 0 && usuarioIdLogado == item.getUsuarioId()) {
+            holder.btnOpcoesPostagem.setVisibility(View.VISIBLE);
+            holder.btnOpcoesPostagem.setOnClickListener(v -> {
+                new MaterialAlertDialogBuilder(context)
+                        .setTitle("Excluir publicação")
+                        .setMessage("Deseja realmente remover esta publicação do seu feed?")
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton("Excluir", (dialog, which) ->
+                                socialRepo.removerPostagem(item, () ->
+                                        Toast.makeText(context, "Publicação removida.", Toast.LENGTH_SHORT).show()))
+                        .show();
+            });
+        } else {
+            holder.btnOpcoesPostagem.setVisibility(View.GONE);
         }
 
         // Exibir foto anexada se houver
@@ -169,6 +195,7 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
         ImageView imgAvatarUsuario;
         TextView tvNomeUsuario;
         TextView tvDataPostagem;
+        ImageView btnOpcoesPostagem;
         TextView tvTextoPostagem;
         ImageView imgFotoPostagem;
         View containerFilme;
@@ -191,6 +218,7 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             imgAvatarUsuario = itemView.findViewById(R.id.imgAvatarUsuario);
             tvNomeUsuario = itemView.findViewById(R.id.tvNomeUsuario);
             tvDataPostagem = itemView.findViewById(R.id.tvDataPostagem);
+            btnOpcoesPostagem = itemView.findViewById(R.id.btnOpcoesPostagem);
             tvTextoPostagem = itemView.findViewById(R.id.tvTextoPostagem);
             imgFotoPostagem = itemView.findViewById(R.id.imgFotoPostagem);
             containerFilme = itemView.findViewById(R.id.containerFilme);

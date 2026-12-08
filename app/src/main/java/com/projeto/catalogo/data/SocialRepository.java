@@ -115,6 +115,15 @@ public class SocialRepository {
         });
     }
 
+    public void removerPostagem(Postagem postagem, Runnable aoConcluir) {
+        executor.execute(() -> {
+            postagemDao.remover(postagem);
+            if (aoConcluir != null) {
+                mainHandler.post(aoConcluir);
+            }
+        });
+    }
+
     public void atualizarPerfil(Usuario usuario, Runnable aoConcluir) {
         executor.execute(() -> {
             usuarioDao.atualizar(usuario);

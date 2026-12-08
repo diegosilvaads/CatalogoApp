@@ -40,6 +40,7 @@ public class CriarPostagemActivity extends AppCompatActivity {
     private SocialRepository socialRepo;
     private long usuarioId;
     private String nomeUsuario;
+    private String avatarUsuario = "";
 
     private Uri uriFotoCameraTemp;
     private String caminhoFotoSelecionadaLocal;
@@ -86,6 +87,11 @@ public class CriarPostagemActivity extends AppCompatActivity {
         }
 
         socialRepo = SocialRepository.getInstance(this);
+        socialRepo.buscarUsuarioPorId(usuarioId, u -> {
+            if (u != null && u.getAvatarUrl() != null) {
+                avatarUsuario = u.getAvatarUrl();
+            }
+        });
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -155,6 +161,7 @@ public class CriarPostagemActivity extends AppCompatActivity {
         Postagem p = new Postagem();
         p.setUsuarioId(usuarioId);
         p.setNomeUsuario(nomeUsuario);
+        p.setAvatarUsuario(avatarUsuario);
         p.setTexto(texto);
         p.setTituloFilme(tituloFilme);
         p.setNota(nota);

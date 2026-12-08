@@ -1,49 +1,72 @@
 package com.projeto.catalogo.ui;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.ItemRepository;
 import com.projeto.catalogo.data.SocialRepository;
+import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.model.StatusItem;
 import com.projeto.catalogo.model.Usuario;
+import com.projeto.catalogo.util.MidiaUtils;
 import com.projeto.catalogo.util.Sessao;
 
-/** Fragmento do perfil do usuário logado. */
+/** Fragmento do perfil do usuário logado com foto de perfil, favoritos e postagens. */
 public class PerfilFragment extends Fragment {
 
     private SocialRepository socialRepo;
     private ItemRepository itemRepo;
 
+    private ImageView imgAvatar;
     private TextView tvNome;
     private TextView tvEmail;
     private TextView tvBio;
-    private MaterialButton btnEditarPerfil;
 
     private TextView tvNumAssistidos;
     private TextView tvNumFavoritos;
     private TextView tvNumSeguidores;
     private TextView tvNumSeguindo;
 
+    private TextView tvVazioFavoritosPerfil;
+    private ItemAdapter adapterFavoritos;
+
     private TextView tvVazioMinhasPostagens;
-    private PostagemAdapter adapter;
+    private PostagemAdapter adapterPostagens;
 
     private Usuario usuarioAtual;
+
+    private final ActivityResultLauncher<String> launcherAvatarGaleria =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null && usuarioAtual != null) {
+                    String caminhoFoto = MidiaUtils.salvarFotoLocal(requireContext(), uri);
+                    if (caminhoFoto != null) {
+                        usuarioAtual.setAvatarUrl(caminhoFoto);
+                        socialRepo.atualizarPerfil(usuarioAtual, () ->
+                                Toast.makeText(requireContext(), "Foto de perfil atualizada!", Toast.LENGTH_SHORT).show());
+                    }
+                }
+            });
 
     @Nullable
     @Override
@@ -59,24 +82,33 @@ public class PerfilFragment extends Fragment {
         socialRepo = SocialRepository.getInstance(requireContext());
         itemRepo = ItemRepository.getInstance(requireContext());
 
+        imgAvatar = view.findViewById(R.id.imgAvatar);
         tvNome = view.findViewById(R.id.tvNome);
         tvEmail = view.findViewById(R.id.tvEmail);
         tvBio = view.findViewById(R.id.tvBio);
-        btnEditarPerfil = view.findViewById(R.id.btnEditarPerfil);
+        MaterialButton btnEditarPerfil = view.findViewById(R.id.btnEditarPerfil);
 
         tvNumAssistidos = view.findViewById(R.id.tvNumAssistidos);
         tvNumFavoritos = view.findViewById(R.id.tvNumFavoritos);
         tvNumSeguidores = view.findViewById(R.id.tvNumSeguidores);
         tvNumSeguindo = view.findViewById(R.id.tvNumSeguindo);
 
-        tvVazioMinhasPostagens = view.findViewById(R.id.tvVazioMinhasPostagens);
-        RecyclerView recycler = view.findViewById(R.id.recyclerMinhasPostagens);
+        // Configuração do Carrossel Horizontal de Favoritos
+        tvVazioFavoritosPerfil = view.findViewById(R.id.tvVazioFavoritosPerfil);
+        RecyclerView recyclerFavoritos = view.findViewById(R.id.recyclerFavoritosPerfil);
+        adapterFavoritos = new ItemAdapter(this::abrirDetalhesItem);
+        recyclerFavoritos.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        recyclerFavoritos.setAdapter(adapterFavoritos);
 
-        adapter = new PostagemAdapter(null);
-        recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recycler.setAdapter(adapter);
+        // Configuração das Minhas Postagens
+        tvVazioMinhasPostagens = view.findViewById(R.id.tvVazioMinhasPostagens);
+        RecyclerView recyclerPostagens = view.findViewById(R.id.recyclerMinhasPostagens);
+        adapterPostagens = new PostagemAdapter(null);
+        recyclerPostagens.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recyclerPostagens.setAdapter(adapterPostagens);
 
         btnEditarPerfil.setOnClickListener(v -> abrirDialogEditarPerfil());
+        imgAvatar.setOnClickListener(v -> launcherAvatarGaleria.launch("image/*"));
 
         carregarDadosPerfil();
     }
@@ -92,8 +124,14 @@ public class PerfilFragment extends Fragment {
                 tvNome.setText(u.getNome());
                 tvEmail.setText(u.getEmail());
                 String bioText = u.getBio() == null || u.getBio().isEmpty()
-                        ? "Sem biografia cadastrada." : u.getBio();
+                        ? "Sem biografia cadastrada. Clique em editar perfil para adicionar!" : u.getBio();
                 tvBio.setText(bioText);
+
+                if (u.getAvatarUrl() != null && !u.getAvatarUrl().isEmpty()) {
+                    Glide.with(requireContext()).load(u.getAvatarUrl()).circleCrop().into(imgAvatar);
+                } else {
+                    imgAvatar.setImageResource(R.drawable.ic_person);
+                }
             }
         });
 
@@ -107,10 +145,14 @@ public class PerfilFragment extends Fragment {
                 lista -> tvNumAssistidos.setText(String.valueOf(lista != null ? lista.size() : 0)));
 
         itemRepo.listarPorStatus(userIdStr, StatusItem.FAVORITO).observe(getViewLifecycleOwner(),
-                lista -> tvNumFavoritos.setText(String.valueOf(lista != null ? lista.size() : 0)));
+                lista -> {
+                    tvNumFavoritos.setText(String.valueOf(lista != null ? lista.size() : 0));
+                    adapterFavoritos.setItens(lista);
+                    tvVazioFavoritosPerfil.setVisibility(lista == null || lista.isEmpty() ? View.VISIBLE : View.GONE);
+                });
 
         socialRepo.listarPorUsuario(usuarioId).observe(getViewLifecycleOwner(), lista -> {
-            adapter.setPostagens(lista);
+            adapterPostagens.setPostagens(lista);
             tvVazioMinhasPostagens.setVisibility(lista == null || lista.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
@@ -133,6 +175,11 @@ public class PerfilFragment extends Fragment {
         editBio.setText(usuarioAtual.getBio());
         container.addView(editBio);
 
+        MaterialButton btnAlterarFoto = new MaterialButton(requireContext());
+        btnAlterarFoto.setText("Alterar Foto de Perfil");
+        btnAlterarFoto.setOnClickListener(v -> launcherAvatarGaleria.launch("image/*"));
+        container.addView(btnAlterarFoto);
+
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.editar_perfil)
                 .setView(container)
@@ -149,5 +196,11 @@ public class PerfilFragment extends Fragment {
                     }
                 })
                 .show();
+    }
+
+    private void abrirDetalhesItem(ItemSalvo item) {
+        Intent intent = new Intent(requireContext(), DetalhesActivity.class);
+        intent.putExtra(DetalhesActivity.EXTRA_ITEM, item);
+        startActivity(intent);
     }
 }
