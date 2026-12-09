@@ -1,9 +1,11 @@
 package com.projeto.catalogo.ui;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
@@ -16,7 +18,6 @@ import androidx.core.content.IntentCompat;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -28,7 +29,7 @@ import com.projeto.catalogo.util.Sessao;
 
 import java.util.Locale;
 
-/** Detalhes do título + reprodução de trailer + edição de status, nota e comentário. */
+/** Detalhes do título + player de trailer embutido no próprio app + edição de status, nota e comentário. */
 public class DetalhesActivity extends AppCompatActivity {
 
     public static final String EXTRA_ITEM = "item";
@@ -37,12 +38,14 @@ public class DetalhesActivity extends AppCompatActivity {
     private ItemSalvo item;     // dados exibidos (vindos da busca ou da lista)
     private ItemSalvo salvo;    // registro existente no Room, se houver
 
+    private View containerTrailer;
+    private WebView wvTrailer;
+
     private RadioGroup rgStatus;
     private RatingBar ratingBar;
     private TextView tvNota;
     private TextInputLayout layoutComentario;
     private TextInputEditText campoComentario;
-    private MaterialButton btnAssistirTrailer;
     private Button btnSalvar;
     private Button btnRemover;
 
@@ -61,7 +64,9 @@ public class DetalhesActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        btnAssistirTrailer = findViewById(R.id.btnAssistirTrailer);
+        containerTrailer = findViewById(R.id.containerTrailer);
+        wvTrailer = findViewById(R.id.wvTrailer);
+
         rgStatus = findViewById(R.id.rgStatus);
         ratingBar = findViewById(R.id.ratingBar);
         tvNota = findViewById(R.id.tvNota);
@@ -115,25 +120,60 @@ public class DetalhesActivity extends AppCompatActivity {
         repositorio.buscarTrailerKey(item.getTmdbId(), item.getTipo(), new ItemRepository.Resultado<String>() {
             @Override
             public void onSucesso(String key) {
-                btnAssistirTrailer.setVisibility(View.VISIBLE);
-                btnAssistirTrailer.setOnClickListener(v -> abrirYouTube(key));
+                configurarPlayerTrailer(key);
             }
 
             @Override
             public void onErro(String mensagem) {
-                btnAssistirTrailer.setVisibility(View.GONE);
+                containerTrailer.setVisibility(View.GONE);
             }
         });
     }
 
-    private void abrirYouTube(String key) {
-        try {
-            Intent appIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:" + key));
-            startActivity(appIntent);
-        } catch (Exception e) {
-            Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + key));
-            startActivity(webIntent);
+    private void configurarPlayerTrailer(String key) {
+        if (key == null || key.isEmpty()) {
+            containerTrailer.setVisibility(View.GONE);
+            return;
         }
+
+        containerTrailer.setVisibility(View.VISIBLE);
+
+        WebSettings webSettings = wvTrailer.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setDomStorageEnabled(true);
+        wvTrailer.setWebChromeClient(new WebChromeClient());
+        wvTrailer.setWebViewClient(new WebViewClient());
+
+        String htmlEmbed = "<html><body style=\"margin:0;padding:0;background-color:#000000;\">"
+                + "<iframe width=\"100%\" height=\"100%\" src=\"https://www.youtube.com/embed/"
+                + key + "?autoplay=0&modestbranding=1&rel=0\" frameborder=\"0\" allowfullscreen></iframe>"
+                + "</body></html>";
+
+        wvTrailer.loadDataWithBaseURL("https://www.youtube.com", htmlEmbed, "text/html", "utf-8", null);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (wvTrailer != null) {
+            wvTrailer.onPause();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (wvTrailer != null) {
+            wvTrailer.onResume();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (wvTrailer != null) {
+            wvTrailer.destroy();
+        }
+        super.onDestroy();
     }
 
     private void atualizarVisibilidadeAvaliacao(int checkedId) {
