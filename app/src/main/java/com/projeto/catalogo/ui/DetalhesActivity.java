@@ -1,5 +1,7 @@
 package com.projeto.catalogo.ui;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebChromeClient;
@@ -138,18 +140,40 @@ public class DetalhesActivity extends AppCompatActivity {
 
         containerTrailer.setVisibility(View.VISIBLE);
 
+        View btnAbrirYouTube = findViewById(R.id.btnAbrirYouTube);
+        if (btnAbrirYouTube != null) {
+            btnAbrirYouTube.setOnClickListener(v -> abrirYouTube(key));
+        }
+
         WebSettings webSettings = wvTrailer.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webSettings.setDomStorageEnabled(true);
+        webSettings.setMediaPlaybackRequiresUserGesture(false);
+        webSettings.setAllowFileAccess(true);
+        webSettings.setUserAgentString("Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Mobile Safari/537.36");
+
         wvTrailer.setWebChromeClient(new WebChromeClient());
         wvTrailer.setWebViewClient(new WebViewClient());
 
-        String htmlEmbed = "<html><body style=\"margin:0;padding:0;background-color:#000000;\">"
-                + "<iframe width=\"100%\" height=\"100%\" src=\"https://www.youtube.com/embed/"
-                + key + "?autoplay=0&modestbranding=1&rel=0\" frameborder=\"0\" allowfullscreen></iframe>"
+        String htmlEmbed = "<!DOCTYPE html><html><head>"
+                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">"
+                + "<style>body{margin:0;padding:0;background-color:#000000;display:flex;justify-content:center;align-items:center;height:100%;overflow:hidden;}</style>"
+                + "</head><body>"
+                + "<iframe width=\"100%\" height=\"100%\" src=\"https://www.youtube-nocookie.com/embed/"
+                + key + "?enablejsapi=1&origin=https://www.youtube.com&rel=0&modestbranding=1\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>"
                 + "</body></html>";
 
         wvTrailer.loadDataWithBaseURL("https://www.youtube.com", htmlEmbed, "text/html", "utf-8", null);
+    }
+
+    private void abrirYouTube(String key) {
+        try {
+            Intent appIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:" + key));
+            startActivity(appIntent);
+        } catch (Exception e) {
+            Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + key));
+            startActivity(webIntent);
+        }
     }
 
     @Override
