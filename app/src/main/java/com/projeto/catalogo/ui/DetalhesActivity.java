@@ -4,10 +4,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
@@ -20,6 +16,7 @@ import androidx.core.content.IntentCompat;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -31,7 +28,7 @@ import com.projeto.catalogo.util.Sessao;
 
 import java.util.Locale;
 
-/** Detalhes do título + player de trailer embutido no próprio app + edição de status, nota e comentário. */
+/** Detalhes do título + botão de reprodução de trailer + edição de status, nota e comentário. */
 public class DetalhesActivity extends AppCompatActivity {
 
     public static final String EXTRA_ITEM = "item";
@@ -40,9 +37,7 @@ public class DetalhesActivity extends AppCompatActivity {
     private ItemSalvo item;     // dados exibidos (vindos da busca ou da lista)
     private ItemSalvo salvo;    // registro existente no Room, se houver
 
-    private View containerTrailer;
-    private WebView wvTrailer;
-
+    private MaterialButton btnAssistirTrailer;
     private RadioGroup rgStatus;
     private RatingBar ratingBar;
     private TextView tvNota;
@@ -66,9 +61,7 @@ public class DetalhesActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        containerTrailer = findViewById(R.id.containerTrailer);
-        wvTrailer = findViewById(R.id.wvTrailer);
-
+        btnAssistirTrailer = findViewById(R.id.btnAssistirTrailer);
         rgStatus = findViewById(R.id.rgStatus);
         ratingBar = findViewById(R.id.ratingBar);
         tvNota = findViewById(R.id.tvNota);
@@ -122,48 +115,15 @@ public class DetalhesActivity extends AppCompatActivity {
         repositorio.buscarTrailerKey(item.getTmdbId(), item.getTipo(), new ItemRepository.Resultado<String>() {
             @Override
             public void onSucesso(String key) {
-                configurarPlayerTrailer(key);
+                btnAssistirTrailer.setVisibility(View.VISIBLE);
+                btnAssistirTrailer.setOnClickListener(v -> abrirYouTube(key));
             }
 
             @Override
             public void onErro(String mensagem) {
-                containerTrailer.setVisibility(View.GONE);
+                btnAssistirTrailer.setVisibility(View.GONE);
             }
         });
-    }
-
-    private void configurarPlayerTrailer(String key) {
-        if (key == null || key.isEmpty()) {
-            containerTrailer.setVisibility(View.GONE);
-            return;
-        }
-
-        containerTrailer.setVisibility(View.VISIBLE);
-
-        View btnAbrirYouTube = findViewById(R.id.btnAbrirYouTube);
-        if (btnAbrirYouTube != null) {
-            btnAbrirYouTube.setOnClickListener(v -> abrirYouTube(key));
-        }
-
-        WebSettings webSettings = wvTrailer.getSettings();
-        webSettings.setJavaScriptEnabled(true);
-        webSettings.setDomStorageEnabled(true);
-        webSettings.setMediaPlaybackRequiresUserGesture(false);
-        webSettings.setAllowFileAccess(true);
-        webSettings.setUserAgentString("Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Mobile Safari/537.36");
-
-        wvTrailer.setWebChromeClient(new WebChromeClient());
-        wvTrailer.setWebViewClient(new WebViewClient());
-
-        String htmlEmbed = "<!DOCTYPE html><html><head>"
-                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">"
-                + "<style>body{margin:0;padding:0;background-color:#000000;display:flex;justify-content:center;align-items:center;height:100%;overflow:hidden;}</style>"
-                + "</head><body>"
-                + "<iframe width=\"100%\" height=\"100%\" src=\"https://www.youtube-nocookie.com/embed/"
-                + key + "?enablejsapi=1&origin=https://www.youtube.com&rel=0&modestbranding=1\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>"
-                + "</body></html>";
-
-        wvTrailer.loadDataWithBaseURL("https://www.youtube.com", htmlEmbed, "text/html", "utf-8", null);
     }
 
     private void abrirYouTube(String key) {
@@ -174,30 +134,6 @@ public class DetalhesActivity extends AppCompatActivity {
             Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + key));
             startActivity(webIntent);
         }
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (wvTrailer != null) {
-            wvTrailer.onPause();
-        }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (wvTrailer != null) {
-            wvTrailer.onResume();
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (wvTrailer != null) {
-            wvTrailer.destroy();
-        }
-        super.onDestroy();
     }
 
     private void atualizarVisibilidadeAvaliacao(int checkedId) {
