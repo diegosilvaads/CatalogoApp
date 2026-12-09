@@ -1,5 +1,7 @@
 package com.projeto.catalogo.ui;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -14,6 +16,7 @@ import androidx.core.content.IntentCompat;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -25,7 +28,7 @@ import com.projeto.catalogo.util.Sessao;
 
 import java.util.Locale;
 
-/** Detalhes do título + edição de status, nota pessoal e comentário (Create/Update/Delete). */
+/** Detalhes do título + reprodução de trailer + edição de status, nota e comentário. */
 public class DetalhesActivity extends AppCompatActivity {
 
     public static final String EXTRA_ITEM = "item";
@@ -39,6 +42,7 @@ public class DetalhesActivity extends AppCompatActivity {
     private TextView tvNota;
     private TextInputLayout layoutComentario;
     private TextInputEditText campoComentario;
+    private MaterialButton btnAssistirTrailer;
     private Button btnSalvar;
     private Button btnRemover;
 
@@ -57,6 +61,7 @@ public class DetalhesActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
+        btnAssistirTrailer = findViewById(R.id.btnAssistirTrailer);
         rgStatus = findViewById(R.id.rgStatus);
         ratingBar = findViewById(R.id.ratingBar);
         tvNota = findViewById(R.id.tvNota);
@@ -66,6 +71,7 @@ public class DetalhesActivity extends AppCompatActivity {
         btnRemover = findViewById(R.id.btnRemover);
 
         preencherDadosDoTitulo();
+        carregarTrailer();
         atualizarTextoNota(0f);
         ratingBar.setOnRatingBarChangeListener((rb, nota, usuario) -> atualizarTextoNota(nota * 2f));
 
@@ -103,6 +109,31 @@ public class DetalhesActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvSinopse)).setText(
                 sinopse == null || sinopse.trim().isEmpty() ? "Sem sinopse disponível." : sinopse);
         Glide.with(this).load(item.getPosterUrl()).into((ImageView) findViewById(R.id.imgPoster));
+    }
+
+    private void carregarTrailer() {
+        repositorio.buscarTrailerKey(item.getTmdbId(), item.getTipo(), new ItemRepository.Resultado<String>() {
+            @Override
+            public void onSucesso(String key) {
+                btnAssistirTrailer.setVisibility(View.VISIBLE);
+                btnAssistirTrailer.setOnClickListener(v -> abrirYouTube(key));
+            }
+
+            @Override
+            public void onErro(String mensagem) {
+                btnAssistirTrailer.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private void abrirYouTube(String key) {
+        try {
+            Intent appIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:" + key));
+            startActivity(appIntent);
+        } catch (Exception e) {
+            Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + key));
+            startActivity(webIntent);
+        }
     }
 
     private void atualizarVisibilidadeAvaliacao(int checkedId) {

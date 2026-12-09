@@ -2,6 +2,7 @@ package com.projeto.catalogo.data.remote;
 
 import retrofit2.Call;
 import retrofit2.http.GET;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface TmdbApi {
@@ -14,4 +15,14 @@ public interface TmdbApi {
     @GET("trending/all/week")
     Call<TmdbResponse> emAlta(@Query("api_key") String chave,
                               @Query("language") String idioma);
+
+    @GET("movie/{movie_id}/videos")
+    Call<TmdbVideoResponse> buscarVideosFilme(@Path("movie_id") int idFilme,
+                                              @Query("api_key") String chave,
+                                              @Query("language") String idioma);
+
+    @GET("tv/{tv_id}/videos")
+    Call<TmdbVideoResponse> buscarVideosSerie(@Path("tv_id") int idSerie,
+                                            @Query("api_key") String chave,
+                                            @Query("language") String idioma);
 }

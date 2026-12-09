@@ -13,6 +13,8 @@ import com.projeto.catalogo.data.remote.TmdbApi;
 import com.projeto.catalogo.data.remote.TmdbClient;
 import com.projeto.catalogo.data.remote.TmdbResponse;
 import com.projeto.catalogo.data.remote.TmdbResult;
+import com.projeto.catalogo.data.remote.TmdbVideoResponse;
+import com.projeto.catalogo.data.remote.TmdbVideoResult;
 import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.model.StatusItem;
 
@@ -71,6 +73,40 @@ public class ItemRepository {
     public void buscar(String texto, Resultado<List<ItemSalvo>> resultado) {
         if (!chaveConfigurada(resultado)) return;
         api.buscar(texto, BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
+    }
+
+    public void buscarTrailerKey(int tmdbId, String tipo, Resultado<String> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        Call<TmdbVideoResponse> call = ItemSalvo.TIPO_SERIE.equals(tipo)
+                ? api.buscarVideosSerie(tmdbId, BuildConfig.TMDB_API_KEY, IDIOMA)
+                : api.buscarVideosFilme(tmdbId, BuildConfig.TMDB_API_KEY, IDIOMA);
+
+        call.enqueue(new Callback<TmdbVideoResponse>() {
+            @Override
+            public void onResponse(Call<TmdbVideoResponse> call, Response<TmdbVideoResponse> resposta) {
+                if (resposta.isSuccessful() && resposta.body() != null && resposta.body().getResults() != null) {
+                    for (TmdbVideoResult v : resposta.body().getResults()) {
+                        if ("YouTube".equalsIgnoreCase(v.getSite()) &&
+                                ("Trailer".equalsIgnoreCase(v.getType()) || "Teaser".equalsIgnoreCase(v.getType()))) {
+                            resultado.onSucesso(v.getKey());
+                            return;
+                        }
+                    }
+                    for (TmdbVideoResult v : resposta.body().getResults()) {
+                        if ("YouTube".equalsIgnoreCase(v.getSite()) && v.getKey() != null) {
+                            resultado.onSucesso(v.getKey());
+                            return;
+                        }
+                    }
+                }
+                resultado.onErro("Nenhum trailer disponível.");
+            }
+
+            @Override
+            public void onFailure(Call<TmdbVideoResponse> call, Throwable t) {
+                resultado.onErro("Erro ao carregar o trailer.");
+            }
+        });
     }
 
     private boolean chaveConfigurada(Resultado<?> resultado) {
