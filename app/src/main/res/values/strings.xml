@@ -24,6 +24,7 @@
     <string name="nav_perfil">Meu Perfil</string>
     <string name="hint_busca">Buscar filmes e séries</string>
     <string name="secao_em_alta">Em alta esta semana</string>
+    <string name="secao_recomendados">⭐ Recomendados para Você</string>
     <string name="secao_resultados">Resultados da busca</string>
     <string name="atribuicao_tmdb">Dados fornecidos pelo TMDB</string>
     <string name="tab_favoritos">Favoritos</string>

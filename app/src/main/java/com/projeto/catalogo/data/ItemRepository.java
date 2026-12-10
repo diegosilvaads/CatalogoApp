@@ -19,7 +19,9 @@ import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.model.StatusItem;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -73,6 +75,81 @@ public class ItemRepository {
     public void buscar(String texto, Resultado<List<ItemSalvo>> resultado) {
         if (!chaveConfigurada(resultado)) return;
         api.buscar(texto, BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
+    }
+
+    public void buscarRecomendados(String userId, Resultado<List<ItemSalvo>> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+
+        io.execute(() -> {
+            try {
+                List<ItemSalvo> salvosFavoritos = dao.buscarTodosPorStatus(userId, StatusItem.FAVORITO);
+                List<ItemSalvo> salvosAssistidos = dao.buscarTodosPorStatus(userId, StatusItem.ASSISTIDO);
+
+                List<ItemSalvo> baseParaRecomendacao = new ArrayList<>(salvosFavoritos);
+                for (ItemSalvo item : salvosAssistidos) {
+                    if (!contemItem(baseParaRecomendacao, item.getTmdbId())) {
+                        baseParaRecomendacao.add(item);
+                    }
+                }
+
+                if (baseParaRecomendacao.isEmpty()) {
+                    // Sem histórico ainda -> busca em alta
+                    main.post(() -> emAlta(resultado));
+                    return;
+                }
+
+                // Pega os últimos 3 títulos salvos como semente
+                int totalBase = baseParaRecomendacao.size();
+                List<ItemSalvo> sementes = baseParaRecomendacao.subList(Math.max(0, totalBase - 3), totalBase);
+
+                Set<Integer> idsJaSalvos = new HashSet<>();
+                for (ItemSalvo item : baseParaRecomendacao) {
+                    idsJaSalvos.add(item.getTmdbId());
+                }
+
+                List<ItemSalvo> recomendadosFinais = new ArrayList<>();
+
+                for (ItemSalvo semente : sementes) {
+                    Call<TmdbResponse> call = ItemSalvo.TIPO_SERIE.equals(semente.getTipo())
+                            ? api.buscarRecomendacoesSerie(semente.getTmdbId(), BuildConfig.TMDB_API_KEY, IDIOMA)
+                            : api.buscarRecomendacoesFilme(semente.getTmdbId(), BuildConfig.TMDB_API_KEY, IDIOMA);
+
+                    try {
+                        Response<TmdbResponse> response = call.execute();
+                        if (response.isSuccessful() && response.body() != null) {
+                            List<ItemSalvo> convertidos = converter(response.body());
+                            for (ItemSalvo r : convertidos) {
+                                if (!idsJaSalvos.contains(r.getTmdbId()) && !contemItem(recomendadosFinais, r.getTmdbId())) {
+                                    recomendadosFinais.add(r);
+                                    if (recomendadosFinais.size() >= 10) break;
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    if (recomendadosFinais.size() >= 10) break;
+                }
+
+                main.post(() -> {
+                    if (!recomendadosFinais.isEmpty()) {
+                        resultado.onSucesso(recomendadosFinais);
+                    } else {
+                        emAlta(resultado);
+                    }
+                });
+
+            } catch (Exception e) {
+                main.post(() -> resultado.onErro("Não foi possível carregar recomendações."));
+            }
+        });
+    }
+
+    private boolean contemItem(List<ItemSalvo> lista, int tmdbId) {
+        for (ItemSalvo item : lista) {
+            if (item.getTmdbId() == tmdbId) return true;
+        }
+        return false;
     }
 
     public void buscarTrailerKey(int tmdbId, String tipo, Resultado<String> resultado) {

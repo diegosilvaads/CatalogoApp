@@ -23,6 +23,9 @@ public interface ItemDao {
     @Query("SELECT * FROM itens WHERE userId = :userId AND status = :status ORDER BY dataAdicao DESC")
     LiveData<List<ItemSalvo>> listarPorStatus(String userId, String status);
 
+    @Query("SELECT * FROM itens WHERE userId = :userId AND status = :status ORDER BY dataAdicao DESC")
+    List<ItemSalvo> buscarTodosPorStatus(String userId, String status);
+
     @Query("SELECT * FROM itens WHERE userId = :userId AND tmdbId = :tmdbId AND tipo = :tipo LIMIT 1")
     ItemSalvo buscar(String userId, int tmdbId, String tipo);
 

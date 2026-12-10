@@ -18,6 +18,7 @@ public class BuscaViewModel extends AndroidViewModel {
 
     private final ItemRepository repositorio;
     private final MutableLiveData<List<ItemSalvo>> resultados = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<ItemSalvo>> recomendados = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Boolean> carregando = new MutableLiveData<>(false);
     private final MutableLiveData<String> mensagem = new MutableLiveData<>(null);
     private final MutableLiveData<String> tituloSecao = new MutableLiveData<>();
@@ -29,6 +30,7 @@ public class BuscaViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<ItemSalvo>> getResultados() { return resultados; }
+    public LiveData<List<ItemSalvo>> getRecomendados() { return recomendados; }
     public LiveData<Boolean> getCarregando() { return carregando; }
     public LiveData<String> getMensagem() { return mensagem; }
     public LiveData<String> getTituloSecao() { return tituloSecao; }
@@ -36,6 +38,21 @@ public class BuscaViewModel extends AndroidViewModel {
     public void carregarEmAlta() {
         tituloSecao.setValue(getApplication().getString(R.string.secao_em_alta));
         executar(null);
+    }
+
+    public void carregarRecomendados(String userId) {
+        if (userId == null || userId.isEmpty()) return;
+        repositorio.buscarRecomendados(userId, new ItemRepository.Resultado<List<ItemSalvo>>() {
+            @Override
+            public void onSucesso(List<ItemSalvo> dado) {
+                recomendados.setValue(dado);
+            }
+
+            @Override
+            public void onErro(String mensagem) {
+                // Silencioso ou fallback
+            }
+        });
     }
 
     public void buscar(String texto) {

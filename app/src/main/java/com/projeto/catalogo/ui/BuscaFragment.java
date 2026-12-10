@@ -21,9 +21,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.model.ItemSalvo;
+import com.projeto.catalogo.util.Sessao;
 
-/** Tela de busca: mostra o que está em alta e pesquisa filmes/séries na API do TMDB. */
+/** Tela de busca: mostra recomendados personalizados, o que está em alta e pesquisa filmes/séries no TMDB. */
 public class BuscaFragment extends Fragment {
+
+    private BuscaViewModel vm;
 
     @Nullable
     @Override
@@ -42,11 +45,19 @@ public class BuscaFragment extends Fragment {
         ProgressBar progress = view.findViewById(R.id.progress);
         RecyclerView recycler = view.findViewById(R.id.recycler);
 
+        View containerRecomendados = view.findViewById(R.id.containerRecomendados);
+        RecyclerView recyclerRecomendados = view.findViewById(R.id.recyclerRecomendados);
+
         ItemAdapter adapter = new ItemAdapter(this::abrirDetalhes);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         recycler.setAdapter(adapter);
 
-        BuscaViewModel vm = new ViewModelProvider(this).get(BuscaViewModel.class);
+        ItemAdapter adapterRecomendados = new ItemAdapter(this::abrirDetalhes);
+        recyclerRecomendados.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        recyclerRecomendados.setAdapter(adapterRecomendados);
+
+        vm = new ViewModelProvider(this).get(BuscaViewModel.class);
+
         vm.getResultados().observe(getViewLifecycleOwner(), adapter::setItens);
         vm.getTituloSecao().observe(getViewLifecycleOwner(), tvSecao::setText);
         vm.getCarregando().observe(getViewLifecycleOwner(),
@@ -54,6 +65,15 @@ public class BuscaFragment extends Fragment {
         vm.getMensagem().observe(getViewLifecycleOwner(), msg -> {
             tvVazio.setText(msg);
             tvVazio.setVisibility(msg == null ? View.GONE : View.VISIBLE);
+        });
+
+        vm.getRecomendados().observe(getViewLifecycleOwner(), lista -> {
+            if (lista != null && !lista.isEmpty()) {
+                containerRecomendados.setVisibility(View.VISIBLE);
+                adapterRecomendados.setItens(lista);
+            } else {
+                containerRecomendados.setVisibility(View.GONE);
+            }
         });
 
         campo.setOnEditorActionListener((v, actionId, evento) -> {
@@ -66,6 +86,15 @@ public class BuscaFragment extends Fragment {
             }
             return false;
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (vm != null) {
+            String userId = Sessao.getUserId(requireContext());
+            vm.carregarRecomendados(userId);
+        }
     }
 
     private void abrirDetalhes(ItemSalvo item) {

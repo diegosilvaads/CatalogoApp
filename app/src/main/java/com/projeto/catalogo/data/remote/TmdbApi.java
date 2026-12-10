@@ -16,6 +16,16 @@ public interface TmdbApi {
     Call<TmdbResponse> emAlta(@Query("api_key") String chave,
                               @Query("language") String idioma);
 
+    @GET("movie/{movie_id}/recommendations")
+    Call<TmdbResponse> buscarRecomendacoesFilme(@Path("movie_id") int idFilme,
+                                                @Query("api_key") String chave,
+                                                @Query("language") String idioma);
+
+    @GET("tv/{tv_id}/recommendations")
+    Call<TmdbResponse> buscarRecomendacoesSerie(@Path("tv_id") int idSerie,
+                                               @Query("api_key") String chave,
+                                               @Query("language") String idioma);
+
     @GET("movie/{movie_id}/videos")
     Call<TmdbVideoResponse> buscarVideosFilme(@Path("movie_id") int idFilme,
                                               @Query("api_key") String chave,
