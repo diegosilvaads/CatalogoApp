@@ -29,7 +29,11 @@ public class MainActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.inflateMenu(R.menu.menu_main);
         toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_sair) {
+            int id = item.getItemId();
+            if (id == R.id.action_notificacoes) {
+                startActivity(new Intent(this, NotificacoesActivity.class));
+                return true;
+            } else if (id == R.id.action_sair) {
                 sair();
                 return true;
             }

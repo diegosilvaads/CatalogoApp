@@ -41,6 +41,7 @@
         <activity android:name=".ui.PerfilOutroUsuarioActivity" android:exported="false" />
         <activity android:name=".ui.CriarPostagemActivity" android:exported="false" />
         <activity android:name=".ui.ComentariosActivity" android:exported="false" />
+        <activity android:name=".ui.NotificacoesActivity" android:exported="false" />
     </application>
 
 </manifest>
