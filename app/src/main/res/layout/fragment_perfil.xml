@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg_primary"
     android:fillViewport="true">
 
     <LinearLayout
@@ -22,18 +23,20 @@
                 android:id="@+id/imgAvatar"
                 android:layout_width="96dp"
                 android:layout_height="96dp"
-                android:background="#206366F1"
+                android:background="@color/bg_surface_elevated"
                 android:contentDescription="@null"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_person"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                app:strokeColor="@color/accent_purple"
+                app:strokeWidth="3dp" />
 
             <TextView
                 android:id="@+id/tvNome"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -42,6 +45,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
             <TextView
@@ -50,17 +54,38 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="15sp"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
                 android:textStyle="italic" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEditarPerfil"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
+            <!-- Botões Principais Lado a Lado -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/editar_perfil" />
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEditarPerfil"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/editar_perfil"
+                    app:backgroundTint="@color/accent_purple" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCompartilharPerfil"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Compartilhar"
+                    android:textColor="@color/text_primary"
+                    app:strokeColor="@color/stroke_subtle" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Barra de Estatísticas -->
@@ -68,8 +93,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            app:cardBackgroundColor="@color/bg_surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/stroke_subtle"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -90,7 +118,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="@color/accent_purple_light"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -98,6 +126,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/assistidos"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -113,7 +142,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="@color/accent_purple_light"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -121,6 +150,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/favoritos"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -136,7 +166,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="@color/accent_purple_light"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -144,6 +174,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/seguidores"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -159,7 +190,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="@color/accent_purple_light"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -167,6 +198,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/seguindo"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -178,7 +210,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="❤️ Filmes e Séries Favoritos"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="@color/accent_purple_light"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -188,6 +220,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Nenhum título favoritado ainda."
+            android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:visibility="gone" />
 
@@ -204,7 +237,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="Minhas Publicações"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="@color/accent_purple_light"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -214,6 +247,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/vazio_postagens_usuario"
+            android:textColor="@color/text_secondary"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView

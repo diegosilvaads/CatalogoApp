@@ -78,7 +78,11 @@ public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ItemViewHolder
                 tvNota.setText(String.format(Locale.getDefault(), "★ %.1f/10 • %s",
                         item.getNotaPessoal(), StatusItem.rotulo(item.getStatus())));
             } else {
-                tvNota.setText(String.format(Locale.getDefault(), "TMDB ★ %.1f", item.getNotaTmdb()));
+                if (item.getNotaTmdb() <= 0.0) {
+                    tvNota.setText("⏳ Em breve");
+                } else {
+                    tvNota.setText(String.format(Locale.getDefault(), "★ %.1f TMDB", item.getNotaTmdb()));
+                }
             }
 
             Glide.with(imgPoster).load(item.getPosterUrl()).centerCrop().into(imgPoster);

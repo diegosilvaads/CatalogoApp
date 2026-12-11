@@ -6,11 +6,14 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <!-- Barra de Busca Estilo Cinematográfico -->
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/hint_busca"
+        app:boxBackgroundColor="@color/bg_surface"
+        app:boxStrokeColor="@color/stroke_subtle"
         app:startIconDrawable="@drawable/ic_search">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -19,8 +22,75 @@
             android:layout_height="wrap_content"
             android:imeOptions="actionSearch"
             android:inputType="text"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textColor="@color/text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Chips de Categorias Roláveis -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupCategorias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTudo"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Tudo" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilmes"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Filmes" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSeries"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Séries" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSciFi"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ficção Científica" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAcao"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ação" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTerror"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Terror" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipComedia"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Comédia" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -47,7 +117,7 @@
                     android:layout_marginStart="4dp"
                     android:layout_marginTop="12dp"
                     android:text="⭐ Recomendados para Você"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="@color/accent_purple_light"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -66,6 +136,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="16dp"
                 android:text="@string/secao_em_alta"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -93,6 +164,7 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:padding="24dp"
+                    android:textColor="@color/text_secondary"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
@@ -104,5 +176,6 @@
         android:gravity="center"
         android:paddingTop="4dp"
         android:text="@string/atribuicao_tmdb"
+        android:textColor="@color/text_muted"
         android:textSize="11sp" />
 </LinearLayout>

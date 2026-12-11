@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.model.ItemSalvo;
@@ -47,6 +48,7 @@ public class BuscaFragment extends Fragment {
 
         View containerRecomendados = view.findViewById(R.id.containerRecomendados);
         RecyclerView recyclerRecomendados = view.findViewById(R.id.recyclerRecomendados);
+        ChipGroup chipGroupCategorias = view.findViewById(R.id.chipGroupCategorias);
 
         ItemAdapter adapter = new ItemAdapter(this::abrirDetalhes);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -75,6 +77,29 @@ public class BuscaFragment extends Fragment {
                 containerRecomendados.setVisibility(View.GONE);
             }
         });
+
+        if (chipGroupCategorias != null) {
+            chipGroupCategorias.setOnCheckedStateChangeListener((group, checkedIds) -> {
+                if (!checkedIds.isEmpty()) {
+                    int checkedId = checkedIds.get(0);
+                    if (checkedId == R.id.chipTudo) {
+                        vm.carregarEmAlta();
+                    } else if (checkedId == R.id.chipFilmes) {
+                        vm.buscar("filmes");
+                    } else if (checkedId == R.id.chipSeries) {
+                        vm.buscar("séries");
+                    } else if (checkedId == R.id.chipSciFi) {
+                        vm.buscar("ficção científica");
+                    } else if (checkedId == R.id.chipAcao) {
+                        vm.buscar("ação");
+                    } else if (checkedId == R.id.chipTerror) {
+                        vm.buscar("terror");
+                    } else if (checkedId == R.id.chipComedia) {
+                        vm.buscar("comédia");
+                    }
+                }
+            });
+        }
 
         campo.setOnEditorActionListener((v, actionId, evento) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {

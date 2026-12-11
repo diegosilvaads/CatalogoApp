@@ -1,7 +1,6 @@
 package com.projeto.catalogo.ui;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -87,6 +86,7 @@ public class PerfilFragment extends Fragment {
         tvEmail = view.findViewById(R.id.tvEmail);
         tvBio = view.findViewById(R.id.tvBio);
         MaterialButton btnEditarPerfil = view.findViewById(R.id.btnEditarPerfil);
+        View btnCompartilharPerfil = view.findViewById(R.id.btnCompartilharPerfil);
 
         tvNumAssistidos = view.findViewById(R.id.tvNumAssistidos);
         tvNumFavoritos = view.findViewById(R.id.tvNumFavoritos);
@@ -109,6 +109,17 @@ public class PerfilFragment extends Fragment {
 
         btnEditarPerfil.setOnClickListener(v -> abrirDialogEditarPerfil());
         imgAvatar.setOnClickListener(v -> launcherAvatarGaleria.launch("image/*"));
+
+        if (btnCompartilharPerfil != null) {
+            btnCompartilharPerfil.setOnClickListener(v -> {
+                if (usuarioAtual == null) return;
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                String texto = "Confira meu perfil no Meu Catálogo!\nNome: " + usuarioAtual.getNome() + "\nBio: " + usuarioAtual.getBio();
+                shareIntent.putExtra(Intent.EXTRA_TEXT, texto);
+                startActivity(Intent.createChooser(shareIntent, "Compartilhar perfil via"));
+            });
+        }
 
         carregarDadosPerfil();
     }

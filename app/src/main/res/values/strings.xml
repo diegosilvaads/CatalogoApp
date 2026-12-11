@@ -18,9 +18,9 @@
     <string name="erro_login_invalido">E-mail ou senha incorretos.</string>
     <string name="sucesso_cadastro">Cadastro realizado com sucesso!</string>
     <string name="sair">Sair</string>
-    <string name="nav_buscar">Buscar</string>
-    <string name="nav_lista">Minha lista</string>
-    <string name="nav_feed">Feed Social</string>
+    <string name="nav_buscar">Explorar</string>
+    <string name="nav_lista">Minha Lista</string>
+    <string name="nav_feed">Feed</string>
     <string name="nav_perfil">Meu Perfil</string>
     <string name="hint_busca">Buscar filmes e séries</string>
     <string name="secao_em_alta">Em alta esta semana</string>
