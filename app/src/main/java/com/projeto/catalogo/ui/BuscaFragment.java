@@ -46,9 +46,14 @@ public class BuscaFragment extends Fragment {
         ProgressBar progress = view.findViewById(R.id.progress);
         RecyclerView recycler = view.findViewById(R.id.recycler);
 
+        View cardMatchAmigos = view.findViewById(R.id.cardMatchAmigos);
         View containerRecomendados = view.findViewById(R.id.containerRecomendados);
         RecyclerView recyclerRecomendados = view.findViewById(R.id.recyclerRecomendados);
         ChipGroup chipGroupCategorias = view.findViewById(R.id.chipGroupCategorias);
+
+        if (cardMatchAmigos != null) {
+            cardMatchAmigos.setOnClickListener(v -> startActivity(new Intent(requireContext(), MatchLobbyActivity.class)));
+        }
 
         ItemAdapter adapter = new ItemAdapter(this::abrirDetalhes);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));

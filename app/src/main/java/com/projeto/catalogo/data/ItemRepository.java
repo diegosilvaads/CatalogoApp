@@ -78,6 +78,13 @@ public class ItemRepository {
         api.buscar(texto, BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
     }
 
+    public void descobrirFilmesPorProvedores(String provedoresIds, Resultado<List<ItemSalvo>> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        String provedoresParam = (provedoresIds == null || provedoresIds.isEmpty()) ? null : provedoresIds;
+        api.descobrirFilmes(BuildConfig.TMDB_API_KEY, IDIOMA, "BR", provedoresParam, "popularity.desc")
+                .enqueue(callback(resultado));
+    }
+
     public void buscarDetalhesCompletos(int tmdbId, String tipo, Resultado<TmdbDetalhesResponse> resultado) {
         if (!chaveConfigurada(resultado)) return;
         String append = "videos,credits,watch/providers";

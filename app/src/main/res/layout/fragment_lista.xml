@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg_primary"
     android:orientation="vertical">
+
+    <!-- Botão de Destaque para Roleta da Lista -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGirarRoleta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:text="🎲 Não sabe o que ver? Girar Roleta"
+        app:backgroundTint="@color/accent_purple" />
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabs"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:background="@color/bg_primary"
+        app:tabIndicatorColor="@color/accent_purple"
+        app:tabSelectedTextColor="@color/accent_purple_light"
+        app:tabTextColor="@color/text_secondary" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -28,6 +44,7 @@
             android:gravity="center"
             android:padding="24dp"
             android:text="@string/lista_vazia"
+            android:textColor="@color/text_secondary"
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -49,10 +50,15 @@ public class ListaFragment extends Fragment {
         TabLayout tabs = view.findViewById(R.id.tabs);
         tvVazio = view.findViewById(R.id.tvVazio);
         RecyclerView recycler = view.findViewById(R.id.recycler);
+        View btnGirarRoleta = view.findViewById(R.id.btnGirarRoleta);
 
         adapter = new ItemAdapter(this::abrirDetalhes);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         recycler.setAdapter(adapter);
+
+        if (btnGirarRoleta != null) {
+            btnGirarRoleta.setOnClickListener(v -> abrirRoleta());
+        }
 
         tabs.addTab(tabs.newTab().setText(R.string.tab_favoritos));
         tabs.addTab(tabs.newTab().setText(R.string.tab_quero_ver));
@@ -73,6 +79,20 @@ public class ListaFragment extends Fragment {
         });
 
         carregar(tabs.getSelectedTabPosition());
+    }
+
+    private void abrirRoleta() {
+        String userId = Sessao.getUserId(requireContext());
+        repositorio.listarPorStatus(userId, StatusItem.QUERO_VER).observe(getViewLifecycleOwner(), lista -> {
+            if (lista == null || lista.isEmpty()) {
+                Toast.makeText(requireContext(), "Sua lista 'Quero ver' está vazia. Salve alguns títulos para girar a roleta!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            RoletaFiltroBottomSheet sheet = RoletaFiltroBottomSheet.newInstance(lista, listaFiltrada -> {
+                RoletaResultadoDialog.exibir(requireContext(), listaFiltrada, this::abrirRoleta);
+            });
+            sheet.show(getChildFragmentManager(), "roleta_sheet");
+        });
     }
 
     private void carregar(int posicao) {
