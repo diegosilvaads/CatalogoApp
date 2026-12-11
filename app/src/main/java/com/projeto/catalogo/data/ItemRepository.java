@@ -11,6 +11,7 @@ import com.projeto.catalogo.data.local.AppDatabase;
 import com.projeto.catalogo.data.local.ItemDao;
 import com.projeto.catalogo.data.remote.TmdbApi;
 import com.projeto.catalogo.data.remote.TmdbClient;
+import com.projeto.catalogo.data.remote.TmdbDetalhesResponse;
 import com.projeto.catalogo.data.remote.TmdbResponse;
 import com.projeto.catalogo.data.remote.TmdbResult;
 import com.projeto.catalogo.data.remote.TmdbVideoResponse;
@@ -75,6 +76,30 @@ public class ItemRepository {
     public void buscar(String texto, Resultado<List<ItemSalvo>> resultado) {
         if (!chaveConfigurada(resultado)) return;
         api.buscar(texto, BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
+    }
+
+    public void buscarDetalhesCompletos(int tmdbId, String tipo, Resultado<TmdbDetalhesResponse> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        String append = "videos,credits,watch/providers";
+        Call<TmdbDetalhesResponse> call = ItemSalvo.TIPO_SERIE.equals(tipo)
+                ? api.buscarDetalhesSerie(tmdbId, BuildConfig.TMDB_API_KEY, IDIOMA, append)
+                : api.buscarDetalhesFilme(tmdbId, BuildConfig.TMDB_API_KEY, IDIOMA, append);
+
+        call.enqueue(new Callback<TmdbDetalhesResponse>() {
+            @Override
+            public void onResponse(Call<TmdbDetalhesResponse> call, Response<TmdbDetalhesResponse> resposta) {
+                if (resposta.isSuccessful() && resposta.body() != null) {
+                    resultado.onSucesso(resposta.body());
+                } else {
+                    resultado.onErro("Não foi possível carregar detalhes do título.");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<TmdbDetalhesResponse> call, Throwable t) {
+                resultado.onErro("Erro de conexão ao carregar detalhes.");
+            }
+        });
     }
 
     public void buscarRecomendados(String userId, Resultado<List<ItemSalvo>> resultado) {

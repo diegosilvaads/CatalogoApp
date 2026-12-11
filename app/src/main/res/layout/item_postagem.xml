@@ -5,8 +5,11 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
     android:layout_marginVertical="6dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp">
+    app:cardBackgroundColor="@color/bg_surface"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/stroke_subtle"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,7 +29,7 @@
                 android:layout_width="42dp"
                 android:layout_height="42dp"
                 android:background="@drawable/ic_person"
-                android:backgroundTint="?attr/colorPrimaryContainer"
+                android:backgroundTint="@color/bg_surface_elevated"
                 android:contentDescription="@null"
                 android:padding="4dp" />
 
@@ -41,7 +44,7 @@
                     android:id="@+id/tvNomeUsuario"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -49,6 +52,7 @@
                     android:id="@+id/tvDataPostagem"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -61,7 +65,7 @@
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
                 android:text="🍿 Cineasta"
-                android:textColor="?attr/colorPrimary"
+                android:textColor="@color/accent_purple_light"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -76,8 +80,33 @@
                 android:padding="4dp"
                 android:src="@drawable/ic_more_vert"
                 android:visibility="gone"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="@color/text_secondary" />
         </LinearLayout>
+
+        <!-- Tarja de Aviso de Spoiler -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAvisoSpoiler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/bg_surface_elevated"
+            app:cardCornerRadius="10dp"
+            app:strokeColor="@color/stroke_subtle"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="14dp"
+                android:text="⚠️ Esta resenha contém spoilers — Toque para revelar"
+                android:textColor="@color/accent_gold"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Texto da Publicação -->
         <TextView
@@ -85,7 +114,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/text_primary"
             android:textSize="15sp" />
 
         <!-- Foto Anexada à Postagem (Se Houver) -->
@@ -104,7 +133,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="#12888888"
+            android:background="@color/bg_surface_elevated"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="8dp"
@@ -128,6 +157,7 @@
                     android:id="@+id/tvTituloFilme"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -136,7 +166,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="@color/accent_gold"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
@@ -155,6 +185,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="❤️ 0 curtidas"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
             <TextView
@@ -162,6 +193,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0 comentários"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -170,7 +202,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="8dp"
-            android:background="#18888888" />
+            android:background="@color/stroke_subtle" />
 
         <!-- Barra de Ações Tripla (Facebook Style): Curtir, Comentar e Compartilhar -->
         <LinearLayout
@@ -198,7 +230,7 @@
                     android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_favorite_border"
-                    app:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="@color/text_secondary" />
 
                 <TextView
                     android:id="@+id/tvLabelCurtir"
@@ -206,6 +238,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:text="Curtir"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -227,13 +260,14 @@
                     android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_comment"
-                    app:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="@color/text_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:text="Comentar"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -255,13 +289,14 @@
                     android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_share"
-                    app:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="@color/text_secondary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:text="Compartilhar"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>

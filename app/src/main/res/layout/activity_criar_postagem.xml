@@ -131,16 +131,26 @@
                     android:layout_height="40dp"
                     android:layout_gravity="top|end"
                     android:layout_margin="8dp"
+                    app:backgroundTint="#88000000"
                     app:icon="@drawable/ic_arrow_back"
-                    app:iconTint="#FFFFFF"
-                    app:backgroundTint="#88000000" />
+                    app:iconTint="#FFFFFF" />
             </FrameLayout>
+
+            <!-- Switch Contém Spoilers -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchSpoiler"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="⚠️ Esta resenha contém spoilers"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPublicar"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="24dp"
                 android:text="@string/publicar" />
         </LinearLayout>
     </ScrollView>

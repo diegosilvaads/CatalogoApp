@@ -18,18 +18,20 @@ import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.SocialRepository;
 import com.projeto.catalogo.model.Postagem;
 import com.projeto.catalogo.util.MidiaUtils;
 import com.projeto.catalogo.util.Sessao;
 
-/** Activity para criar e publicar uma nova resenha/postagem na rede social (com foto de Câmera/Galeria). */
+/** Activity para criar e publicar uma nova resenha/postagem na rede social (com foto de Câmera/Galeria e aviso de spoiler). */
 public class CriarPostagemActivity extends AppCompatActivity {
 
     private EditText editTextoPostagem;
     private EditText editTituloFilme;
     private RatingBar ratingBarPostagem;
+    private MaterialSwitch switchSpoiler;
     private Button btnPublicar;
     private Button btnCamera;
     private Button btnGaleria;
@@ -99,6 +101,7 @@ public class CriarPostagemActivity extends AppCompatActivity {
         editTextoPostagem = findViewById(R.id.editTextoPostagem);
         editTituloFilme = findViewById(R.id.editTituloFilme);
         ratingBarPostagem = findViewById(R.id.ratingBarPostagem);
+        switchSpoiler = findViewById(R.id.switchSpoiler);
         btnPublicar = findViewById(R.id.btnPublicar);
 
         btnCamera = findViewById(R.id.btnCamera);
@@ -106,6 +109,11 @@ public class CriarPostagemActivity extends AppCompatActivity {
         containerPreviewFoto = findViewById(R.id.containerPreviewFoto);
         imgPreviewFoto = findViewById(R.id.imgPreviewFoto);
         btnRemoverFoto = findViewById(R.id.btnRemoverFoto);
+
+        String tituloPreenchido = getIntent().getStringExtra("EXTRA_TITULO_PREENCHIDO");
+        if (tituloPreenchido != null && !tituloPreenchido.isEmpty()) {
+            editTituloFilme.setText(tituloPreenchido);
+        }
 
         btnGaleria.setOnClickListener(v -> launcherGaleria.launch("image/*"));
         btnCamera.setOnClickListener(v -> abrirCamera());
@@ -165,6 +173,7 @@ public class CriarPostagemActivity extends AppCompatActivity {
         p.setTexto(texto);
         p.setTituloFilme(tituloFilme);
         p.setNota(nota);
+        p.setTemSpoiler(switchSpoiler != null && switchSpoiler.isChecked());
         if (caminhoFotoSelecionadaLocal != null) {
             p.setImagemPostagemUrl(caminhoFotoSelecionadaLocal);
         }

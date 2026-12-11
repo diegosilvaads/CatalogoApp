@@ -27,6 +27,7 @@ public class Postagem implements Serializable {
     private String texto = "";
     private String imagemPostagemUrl = "";
     private float nota;
+    private boolean temSpoiler;
     private long dataCriacao;
 
     public Postagem() {
@@ -121,6 +122,14 @@ public class Postagem implements Serializable {
 
     public void setNota(float nota) {
         this.nota = nota;
+    }
+
+    public boolean isTemSpoiler() {
+        return temSpoiler;
+    }
+
+    public void setTemSpoiler(boolean temSpoiler) {
+        this.temSpoiler = temSpoiler;
     }
 
     public long getDataCriacao() {

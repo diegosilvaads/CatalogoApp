@@ -14,7 +14,7 @@ import com.projeto.catalogo.model.Postagem;
 import com.projeto.catalogo.model.Seguidor;
 import com.projeto.catalogo.model.Usuario;
 
-@Database(entities = {ItemSalvo.class, Usuario.class, Seguidor.class, Postagem.class, Curtida.class, ComentarioPostagem.class, Notificacao.class}, version = 5, exportSchema = false)
+@Database(entities = {ItemSalvo.class, Usuario.class, Seguidor.class, Postagem.class, Curtida.class, ComentarioPostagem.class, Notificacao.class}, version = 6, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instancia;

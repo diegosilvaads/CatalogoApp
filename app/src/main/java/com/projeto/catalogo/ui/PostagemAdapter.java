@@ -15,6 +15,7 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.SocialRepository;
@@ -25,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Adapter para exibir postagens e resenhas no Feed Social estilo Facebook. */
+/** Adapter para exibir postagens e resenhas no Feed Social estilo Facebook com suporte a Spoilers. */
 public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.PostagemViewHolder> {
 
     public interface OnUsuarioClickListener {
@@ -84,6 +85,31 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             holder.imgAvatarUsuario.setOnClickListener(clickListener);
         }
 
+        // Suporte a Tarja de Aviso de Spoiler
+        if (item.isTemSpoiler()) {
+            holder.cardAvisoSpoiler.setVisibility(View.VISIBLE);
+            holder.tvTextoPostagem.setVisibility(View.GONE);
+            holder.imgFotoPostagem.setVisibility(View.GONE);
+
+            holder.cardAvisoSpoiler.setOnClickListener(v -> {
+                holder.cardAvisoSpoiler.setVisibility(View.GONE);
+                holder.tvTextoPostagem.setVisibility(View.VISIBLE);
+                if (item.getImagemPostagemUrl() != null && !item.getImagemPostagemUrl().isEmpty()) {
+                    holder.imgFotoPostagem.setVisibility(View.VISIBLE);
+                    Glide.with(context).load(item.getImagemPostagemUrl()).into(holder.imgFotoPostagem);
+                }
+            });
+        } else {
+            holder.cardAvisoSpoiler.setVisibility(View.GONE);
+            holder.tvTextoPostagem.setVisibility(View.VISIBLE);
+            if (item.getImagemPostagemUrl() != null && !item.getImagemPostagemUrl().isEmpty()) {
+                holder.imgFotoPostagem.setVisibility(View.VISIBLE);
+                Glide.with(context).load(item.getImagemPostagemUrl()).into(holder.imgFotoPostagem);
+            } else {
+                holder.imgFotoPostagem.setVisibility(View.GONE);
+            }
+        }
+
         // Opção de excluir se a postagem for do usuário logado
         if (usuarioIdLogado != 0 && usuarioIdLogado == item.getUsuarioId()) {
             holder.btnOpcoesPostagem.setVisibility(View.VISIBLE);
@@ -99,14 +125,6 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             });
         } else {
             holder.btnOpcoesPostagem.setVisibility(View.GONE);
-        }
-
-        // Exibir foto anexada se houver
-        if (item.getImagemPostagemUrl() != null && !item.getImagemPostagemUrl().isEmpty()) {
-            holder.imgFotoPostagem.setVisibility(View.VISIBLE);
-            Glide.with(context).load(item.getImagemPostagemUrl()).into(holder.imgFotoPostagem);
-        } else {
-            holder.imgFotoPostagem.setVisibility(View.GONE);
         }
 
         // Exibir card de filme/série se houver
@@ -163,7 +181,7 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
 
         holder.btnComentar.setOnClickListener(v -> abrirComentarios(context, item));
 
-        // Ação de Compartilhamento NATIVO (Estilo Facebook)
+        // Ação de Compartilhamento NATIVO
         holder.btnCompartilhar.setOnClickListener(v -> {
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
@@ -196,6 +214,7 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
         TextView tvNomeUsuario;
         TextView tvDataPostagem;
         ImageView btnOpcoesPostagem;
+        MaterialCardView cardAvisoSpoiler;
         TextView tvTextoPostagem;
         ImageView imgFotoPostagem;
         View containerFilme;
@@ -219,6 +238,7 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             tvNomeUsuario = itemView.findViewById(R.id.tvNomeUsuario);
             tvDataPostagem = itemView.findViewById(R.id.tvDataPostagem);
             btnOpcoesPostagem = itemView.findViewById(R.id.btnOpcoesPostagem);
+            cardAvisoSpoiler = itemView.findViewById(R.id.cardAvisoSpoiler);
             tvTextoPostagem = itemView.findViewById(R.id.tvTextoPostagem);
             imgFotoPostagem = itemView.findViewById(R.id.imgFotoPostagem);
             containerFilme = itemView.findViewById(R.id.containerFilme);

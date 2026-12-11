@@ -13,22 +13,29 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.IntentCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.ItemRepository;
+import com.projeto.catalogo.data.remote.TmdbCast;
+import com.projeto.catalogo.data.remote.TmdbDetalhesResponse;
+import com.projeto.catalogo.data.remote.TmdbProvider;
+import com.projeto.catalogo.data.remote.TmdbWatchProvidersResponse;
 import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.model.StatusItem;
 import com.projeto.catalogo.util.Sessao;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
-/** Detalhes do título + botão de reprodução de trailer + edição de status, nota e comentário. */
+/** Tela de detalhes imersiva do filme/série com backdrop, Onde Assistir (BR), Elenco e Ações Sociais. */
 public class DetalhesActivity extends AppCompatActivity {
 
     public static final String EXTRA_ITEM = "item";
@@ -37,7 +44,21 @@ public class DetalhesActivity extends AppCompatActivity {
     private ItemSalvo item;     // dados exibidos (vindos da busca ou da lista)
     private ItemSalvo salvo;    // registro existente no Room, se houver
 
+    private ImageView imgBackdrop;
+    private ImageView imgPoster;
+    private TextView tvTitulo;
+    private TextView tvInfo;
+    private TextView tvBadgeTmdb;
+    private TextView tvGeneros;
+    private TextView tvSinopse;
+    private TextView btnExpandirSinopse;
+
     private MaterialButton btnAssistirTrailer;
+    private View cardOndeAssistir;
+    private TextView tvSemProvedores;
+    private ProviderAdapter providerAdapter;
+    private CastAdapter castAdapter;
+
     private RadioGroup rgStatus;
     private RatingBar ratingBar;
     private TextView tvNota;
@@ -45,6 +66,9 @@ public class DetalhesActivity extends AppCompatActivity {
     private TextInputEditText campoComentario;
     private Button btnSalvar;
     private Button btnRemover;
+    private View btnCriarResenhaSocial;
+
+    private boolean sinopseExpandida = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,10 +82,22 @@ public class DetalhesActivity extends AppCompatActivity {
         }
         repositorio = ItemRepository.getInstance(this);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        findViewById(R.id.btnVoltar).setOnClickListener(v -> finish());
+        findViewById(R.id.btnCompartilharTopo).setOnClickListener(v -> compartilharTitulo());
+
+        imgBackdrop = findViewById(R.id.imgBackdrop);
+        imgPoster = findViewById(R.id.imgPoster);
+        tvTitulo = findViewById(R.id.tvTitulo);
+        tvInfo = findViewById(R.id.tvInfo);
+        tvBadgeTmdb = findViewById(R.id.tvBadgeTmdb);
+        tvGeneros = findViewById(R.id.tvGeneros);
+        tvSinopse = findViewById(R.id.tvSinopse);
+        btnExpandirSinopse = findViewById(R.id.btnExpandirSinopse);
 
         btnAssistirTrailer = findViewById(R.id.btnAssistirTrailer);
+        cardOndeAssistir = findViewById(R.id.cardOndeAssistir);
+        tvSemProvedores = findViewById(R.id.tvSemProvedores);
+
         rgStatus = findViewById(R.id.rgStatus);
         ratingBar = findViewById(R.id.ratingBar);
         tvNota = findViewById(R.id.tvNota);
@@ -69,17 +105,28 @@ public class DetalhesActivity extends AppCompatActivity {
         campoComentario = findViewById(R.id.campoComentario);
         btnSalvar = findViewById(R.id.btnSalvar);
         btnRemover = findViewById(R.id.btnRemover);
+        btnCriarResenhaSocial = findViewById(R.id.btnCriarResenhaSocial);
 
-        preencherDadosDoTitulo();
-        carregarTrailer();
+        RecyclerView recyclerProviders = findViewById(R.id.recyclerProviders);
+        providerAdapter = new ProviderAdapter();
+        recyclerProviders.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        recyclerProviders.setAdapter(providerAdapter);
+
+        RecyclerView recyclerElenco = findViewById(R.id.recyclerElenco);
+        castAdapter = new CastAdapter();
+        recyclerElenco.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        recyclerElenco.setAdapter(castAdapter);
+
+        preencherDadosIniciais();
+        carregarDetalhesCompletosTMDB();
+
+        btnExpandirSinopse.setOnClickListener(v -> alternarExpansaoSinopse());
         atualizarTextoNota(0f);
         ratingBar.setOnRatingBarChangeListener((rb, nota, usuario) -> atualizarTextoNota(nota * 2f));
 
-        // Alterna visibilidade da nota e comentário apenas quando "Assistido" estiver selecionado
         rgStatus.setOnCheckedChangeListener((group, checkedId) -> atualizarVisibilidadeAvaliacao(checkedId));
         atualizarVisibilidadeAvaliacao(rgStatus.getCheckedRadioButtonId());
 
-        // Se o título já está salvo, carrega status/nota/comentário atuais
         repositorio.buscarSalvo(Sessao.getUserId(this), item.getTmdbId(), item.getTipo(),
                 new ItemRepository.Resultado<ItemSalvo>() {
                     @Override
@@ -98,32 +145,88 @@ public class DetalhesActivity extends AppCompatActivity {
 
         btnSalvar.setOnClickListener(v -> salvar());
         btnRemover.setOnClickListener(v -> confirmarRemocao());
+        if (btnCriarResenhaSocial != null) {
+            btnCriarResenhaSocial.setOnClickListener(v -> irParaCriarResenhaSocial());
+        }
     }
 
-    private void preencherDadosDoTitulo() {
-        ((TextView) findViewById(R.id.tvTitulo)).setText(item.getTitulo());
+    private void preencherDadosIniciais() {
+        tvTitulo.setText(item.getTitulo());
         String ano = item.getAno() == null || item.getAno().isEmpty() ? "" : " • " + item.getAno();
-        ((TextView) findViewById(R.id.tvInfo)).setText(String.format(Locale.getDefault(),
-                "%s%s • TMDB ★ %.1f", item.getTipoRotulo(), ano, item.getNotaTmdb()));
+        tvInfo.setText(item.getTipoRotulo() + ano);
+
+        if (item.getNotaTmdb() <= 0.0) {
+            tvBadgeTmdb.setText("⏳ Em breve");
+        } else {
+            tvBadgeTmdb.setText(String.format(Locale.getDefault(), "★ %.1f TMDB", item.getNotaTmdb()));
+        }
+
         String sinopse = item.getSinopse();
-        ((TextView) findViewById(R.id.tvSinopse)).setText(
-                sinopse == null || sinopse.trim().isEmpty() ? "Sem sinopse disponível." : sinopse);
-        Glide.with(this).load(item.getPosterUrl()).into((ImageView) findViewById(R.id.imgPoster));
+        tvSinopse.setText(sinopse == null || sinopse.trim().isEmpty() ? "Sem sinopse disponível." : sinopse);
+        Glide.with(this).load(item.getPosterUrl()).into(imgPoster);
     }
 
-    private void carregarTrailer() {
-        repositorio.buscarTrailerKey(item.getTmdbId(), item.getTipo(), new ItemRepository.Resultado<String>() {
+    private void carregarDetalhesCompletosTMDB() {
+        repositorio.buscarDetalhesCompletos(item.getTmdbId(), item.getTipo(), new ItemRepository.Resultado<TmdbDetalhesResponse>() {
             @Override
-            public void onSucesso(String key) {
-                btnAssistirTrailer.setVisibility(View.VISIBLE);
-                btnAssistirTrailer.setOnClickListener(v -> abrirYouTube(key));
+            public void onSucesso(TmdbDetalhesResponse res) {
+                if (res.getBackdropUrl() != null) {
+                    Glide.with(DetalhesActivity.this).load(res.getBackdropUrl()).into(imgBackdrop);
+                }
+
+                String duracao = res.getInfoDuracaoOuTemporadas();
+                if (!duracao.isEmpty()) {
+                    String ano = res.getAno().isEmpty() ? "" : " • " + res.getAno();
+                    tvInfo.setText(item.getTipoRotulo() + ano + " • " + duracao);
+                }
+
+                List<TmdbDetalhesResponse.Genre> generos = res.getGenres();
+                if (!generos.isEmpty()) {
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < generos.size(); i++) {
+                        sb.append(generos.get(i).getName());
+                        if (i < generos.size() - 1) sb.append(" • ");
+                    }
+                    tvGeneros.setText(sb.toString());
+                    tvGeneros.setVisibility(View.VISIBLE);
+                }
+
+                // Configurar Trailer
+                String trailerKey = res.getTrailerKey();
+                if (trailerKey != null && !trailerKey.isEmpty()) {
+                    btnAssistirTrailer.setVisibility(View.VISIBLE);
+                    btnAssistirTrailer.setOnClickListener(v -> abrirYouTube(trailerKey));
+                }
+
+                // Configurar Elenco
+                List<TmdbCast> elenco = res.getElencoPrincipal();
+                if (elenco != null && !elenco.isEmpty()) {
+                    castAdapter.setElenco(elenco);
+                }
+
+                // Configurar Onde Assistir BR
+                TmdbWatchProvidersResponse.RegionProviders br = res.getProvedoresBrasil();
+                if (br != null) {
+                    List<TmdbProvider> provedores = br.getTodosUnicos();
+                    if (!provedores.isEmpty()) {
+                        providerAdapter.setProvedores(provedores);
+                        findViewById(R.id.recyclerProviders).setVisibility(View.VISIBLE);
+                        tvSemProvedores.setVisibility(View.GONE);
+                    }
+                }
             }
 
             @Override
             public void onErro(String mensagem) {
-                btnAssistirTrailer.setVisibility(View.GONE);
+                // Silencioso
             }
         });
+    }
+
+    private void alternarExpansaoSinopse() {
+        sinopseExpandida = !sinopseExpandida;
+        tvSinopse.setMaxLines(sinopseExpandida ? 100 : 3);
+        btnExpandirSinopse.setText(sinopseExpandida ? "Ver menos" : "Ver mais");
     }
 
     private void abrirYouTube(String key) {
@@ -134,6 +237,23 @@ public class DetalhesActivity extends AppCompatActivity {
             Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + key));
             startActivity(webIntent);
         }
+    }
+
+    private void compartilharTitulo() {
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        String texto = "Confira " + item.getTitulo() + " (" + item.getTipoRotulo() + ") no aplicativo Meu Catálogo!";
+        shareIntent.putExtra(Intent.EXTRA_TEXT, texto);
+        startActivity(Intent.createChooser(shareIntent, "Compartilhar título via"));
+    }
+
+    private void irParaCriarResenhaSocial() {
+        Intent intent = new Intent(this, CriarPostagemActivity.class);
+        intent.putExtra("EXTRA_TITULO_PREENCHIDO", item.getTitulo());
+        intent.putExtra("EXTRA_TMDB_ID", item.getTmdbId());
+        intent.putExtra("EXTRA_TIPO", item.getTipo());
+        intent.putExtra("EXTRA_POSTER_URL", item.getPosterUrl());
+        startActivity(intent);
     }
 
     private void atualizarVisibilidadeAvaliacao(int checkedId) {
@@ -176,7 +296,6 @@ public class DetalhesActivity extends AppCompatActivity {
         String status = statusSelecionado();
         alvo.setStatus(status);
 
-        // Se for "Assistido", salva a nota pessoal e o comentário; caso contrário, limpa esses dados
         if (StatusItem.ASSISTIDO.equals(status)) {
             alvo.setNotaPessoal(ratingBar.getRating() * 2f);
             alvo.setComentario(campoComentario.getText() == null
