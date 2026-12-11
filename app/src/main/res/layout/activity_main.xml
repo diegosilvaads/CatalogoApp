@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -8,8 +9,8 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:title="@string/app_name"
-        xmlns:app="http://schemas.android.com/apk/res-auto" />
+        app:menu="@menu/menu_main"
+        app:title="@string/app_name" />
 
     <FrameLayout
         android:id="@+id/container"
@@ -21,6 +22,5 @@
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:menu="@menu/menu_bottom"
-        xmlns:app="http://schemas.android.com/apk/res-auto" />
+        app:menu="@menu/menu_bottom" />
 </LinearLayout>
