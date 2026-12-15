@@ -12,6 +12,7 @@ public final class Sessao {
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USER_EMAIL = "user_email";
     private static final String KEY_USER_NOME = "user_nome";
+    private static final String KEY_IS_PRO = "is_pro";
 
     private Sessao() {
     }
@@ -52,5 +53,15 @@ public final class Sessao {
     public static String getUserNome(Context context) {
         if (context == null) return "";
         return getPrefs(context).getString(KEY_USER_NOME, "");
+    }
+
+    public static boolean isProUser(Context context) {
+        if (context == null) return false;
+        return getPrefs(context).getBoolean(KEY_IS_PRO, false);
+    }
+
+    public static void setProUser(Context context, boolean pro) {
+        if (context == null) return;
+        getPrefs(context).edit().putBoolean(KEY_IS_PRO, pro).apply();
     }
 }

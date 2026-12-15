@@ -31,7 +31,7 @@ import com.projeto.catalogo.model.Usuario;
 import com.projeto.catalogo.util.MidiaUtils;
 import com.projeto.catalogo.util.Sessao;
 
-/** Fragmento do perfil do usuário logado com foto de perfil, favoritos e postagens. */
+/** Fragmento do perfil do usuário logado com foto de perfil, favoritos, estatísticas e Plano Pro. */
 public class PerfilFragment extends Fragment {
 
     private SocialRepository socialRepo;
@@ -88,6 +88,11 @@ public class PerfilFragment extends Fragment {
         MaterialButton btnEditarPerfil = view.findViewById(R.id.btnEditarPerfil);
         View btnCompartilharPerfil = view.findViewById(R.id.btnCompartilharPerfil);
 
+        View cardPlanosPro = view.findViewById(R.id.cardPlanosPro);
+        TextView tvStatusPro = view.findViewById(R.id.tvStatusPro);
+        TextView tvSubStatusPro = view.findViewById(R.id.tvSubStatusPro);
+        TextView btnTagPro = view.findViewById(R.id.btnTagPro);
+
         tvNumAssistidos = view.findViewById(R.id.tvNumAssistidos);
         tvNumFavoritos = view.findViewById(R.id.tvNumFavoritos);
         tvNumSeguidores = view.findViewById(R.id.tvNumSeguidores);
@@ -110,6 +115,15 @@ public class PerfilFragment extends Fragment {
         btnEditarPerfil.setOnClickListener(v -> abrirDialogEditarPerfil());
         imgAvatar.setOnClickListener(v -> launcherAvatarGaleria.launch("image/*"));
 
+        atualizarVisualPro(tvStatusPro, tvSubStatusPro, btnTagPro);
+
+        if (cardPlanosPro != null) {
+            cardPlanosPro.setOnClickListener(v -> {
+                PlanosProBottomSheet.newInstance(() -> atualizarVisualPro(tvStatusPro, tvSubStatusPro, btnTagPro))
+                        .show(getChildFragmentManager(), "planos_pro_sheet");
+            });
+        }
+
         if (btnCompartilharPerfil != null) {
             btnCompartilharPerfil.setOnClickListener(v -> {
                 if (usuarioAtual == null) return;
@@ -122,6 +136,20 @@ public class PerfilFragment extends Fragment {
         }
 
         carregarDadosPerfil();
+    }
+
+    private void atualizarVisualPro(TextView tvStatus, TextView tvSub, TextView btnTag) {
+        if (getContext() == null || tvStatus == null) return;
+        boolean pro = Sessao.isProUser(requireContext());
+        if (pro) {
+            tvStatus.setText("👑 Você é Meu Catálogo Pro");
+            tvSub.setText("Zero anúncios ativados • Estatísticas de cinéfilo liberadas");
+            btnTag.setText("ATIVO ★");
+        } else {
+            tvStatus.setText("👑 Seja Meu Catálogo Pro");
+            tvSub.setText("Zero anúncios, estatísticas avançadas e mais");
+            btnTag.setText("R$ 4,90/mês");
+        }
     }
 
     private void carregarDadosPerfil() {

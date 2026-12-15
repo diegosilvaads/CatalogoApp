@@ -6,11 +6,13 @@ import android.text.format.DateUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -26,8 +28,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Adapter para exibir postagens e resenhas no Feed Social estilo Facebook com suporte a Spoilers. */
-public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.PostagemViewHolder> {
+/** Adapter para exibir postagens e resenhas no Feed Social estilo Facebook com suporte a Spoilers e Ads Nativos a cada 7 posts. */
+public class PostagemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final int TYPE_POSTAGEM = 0;
+    private static final int TYPE_NATIVE_AD = 1;
 
     public interface OnUsuarioClickListener {
         void onUsuarioClick(long usuarioId);
@@ -45,75 +50,103 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
         notifyDataSetChanged();
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        // Intercala um anúncio nativo a cada 7 publicações se o usuário NÃO for Pro
+        if (position > 0 && position % 7 == 6 && !lista.isEmpty()) {
+            return TYPE_NATIVE_AD;
+        }
+        return TYPE_POSTAGEM;
+    }
+
     @NonNull
     @Override
-    public PostagemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_postagem, parent, false);
-        return new PostagemViewHolder(view);
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == TYPE_NATIVE_AD) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_postagem_ad, parent, false);
+            return new NativeAdViewHolder(view);
+        } else {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_postagem, parent, false);
+            return new PostagemViewHolder(view);
+        }
     }
 
     @Override
-    public void onBindViewHolder(@NonNull PostagemViewHolder holder, int position) {
-        Postagem item = lista.get(position);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         Context context = holder.itemView.getContext();
+
+        if (getItemViewType(position) == TYPE_NATIVE_AD) {
+            NativeAdViewHolder adHolder = (NativeAdViewHolder) holder;
+            adHolder.btnAdAcao.setOnClickListener(v -> {
+                if (context instanceof FragmentActivity) {
+                    PlanosProBottomSheet.newInstance(() -> notifyDataSetChanged())
+                            .show(((FragmentActivity) context).getSupportFragmentManager(), "pro_sheet");
+                }
+            });
+            return;
+        }
+
+        PostagemViewHolder pHolder = (PostagemViewHolder) holder;
+        Postagem item = lista.get(position);
         SocialRepository socialRepo = SocialRepository.getInstance(context);
 
         String idStr = Sessao.getUserId(context);
         long usuarioIdLogado = idStr.isEmpty() ? 0 : Long.parseLong(idStr);
 
-        holder.tvNomeUsuario.setText(item.getNomeUsuario());
+        pHolder.tvNomeUsuario.setText(item.getNomeUsuario());
 
         // Foto do Avatar
         if (item.getAvatarUsuario() != null && !item.getAvatarUsuario().isEmpty()) {
-            Glide.with(context).load(item.getAvatarUsuario()).circleCrop().into(holder.imgAvatarUsuario);
+            Glide.with(context).load(item.getAvatarUsuario()).circleCrop().into(pHolder.imgAvatarUsuario);
         } else {
-            holder.imgAvatarUsuario.setImageResource(R.drawable.ic_person);
+            pHolder.imgAvatarUsuario.setImageResource(R.drawable.ic_person);
         }
 
         CharSequence dataFormatada = DateUtils.getRelativeTimeSpanString(
                 item.getDataCriacao(),
                 System.currentTimeMillis(),
                 DateUtils.MINUTE_IN_MILLIS);
-        holder.tvDataPostagem.setText(dataFormatada);
+        pHolder.tvDataPostagem.setText(dataFormatada);
 
-        holder.tvTextoPostagem.setText(item.getTexto());
+        pHolder.tvTextoPostagem.setText(item.getTexto());
 
         if (usuarioClickListener != null) {
             View.OnClickListener clickListener = v -> usuarioClickListener.onUsuarioClick(item.getUsuarioId());
-            holder.tvNomeUsuario.setOnClickListener(clickListener);
-            holder.imgAvatarUsuario.setOnClickListener(clickListener);
+            pHolder.tvNomeUsuario.setOnClickListener(clickListener);
+            pHolder.imgAvatarUsuario.setOnClickListener(clickListener);
         }
 
         // Suporte a Tarja de Aviso de Spoiler
         if (item.isTemSpoiler()) {
-            holder.cardAvisoSpoiler.setVisibility(View.VISIBLE);
-            holder.tvTextoPostagem.setVisibility(View.GONE);
-            holder.imgFotoPostagem.setVisibility(View.GONE);
+            pHolder.cardAvisoSpoiler.setVisibility(View.VISIBLE);
+            pHolder.tvTextoPostagem.setVisibility(View.GONE);
+            pHolder.imgFotoPostagem.setVisibility(View.GONE);
 
-            holder.cardAvisoSpoiler.setOnClickListener(v -> {
-                holder.cardAvisoSpoiler.setVisibility(View.GONE);
-                holder.tvTextoPostagem.setVisibility(View.VISIBLE);
+            pHolder.cardAvisoSpoiler.setOnClickListener(v -> {
+                pHolder.cardAvisoSpoiler.setVisibility(View.GONE);
+                pHolder.tvTextoPostagem.setVisibility(View.VISIBLE);
                 if (item.getImagemPostagemUrl() != null && !item.getImagemPostagemUrl().isEmpty()) {
-                    holder.imgFotoPostagem.setVisibility(View.VISIBLE);
-                    Glide.with(context).load(item.getImagemPostagemUrl()).into(holder.imgFotoPostagem);
+                    pHolder.imgFotoPostagem.setVisibility(View.VISIBLE);
+                    Glide.with(context).load(item.getImagemPostagemUrl()).into(pHolder.imgFotoPostagem);
                 }
             });
         } else {
-            holder.cardAvisoSpoiler.setVisibility(View.GONE);
-            holder.tvTextoPostagem.setVisibility(View.VISIBLE);
+            pHolder.cardAvisoSpoiler.setVisibility(View.GONE);
+            pHolder.tvTextoPostagem.setVisibility(View.VISIBLE);
             if (item.getImagemPostagemUrl() != null && !item.getImagemPostagemUrl().isEmpty()) {
-                holder.imgFotoPostagem.setVisibility(View.VISIBLE);
-                Glide.with(context).load(item.getImagemPostagemUrl()).into(holder.imgFotoPostagem);
+                pHolder.imgFotoPostagem.setVisibility(View.VISIBLE);
+                Glide.with(context).load(item.getImagemPostagemUrl()).into(pHolder.imgFotoPostagem);
             } else {
-                holder.imgFotoPostagem.setVisibility(View.GONE);
+                pHolder.imgFotoPostagem.setVisibility(View.GONE);
             }
         }
 
         // Opção de excluir se a postagem for do usuário logado
         if (usuarioIdLogado != 0 && usuarioIdLogado == item.getUsuarioId()) {
-            holder.btnOpcoesPostagem.setVisibility(View.VISIBLE);
-            holder.btnOpcoesPostagem.setOnClickListener(v -> {
+            pHolder.btnOpcoesPostagem.setVisibility(View.VISIBLE);
+            pHolder.btnOpcoesPostagem.setOnClickListener(v -> {
                 new MaterialAlertDialogBuilder(context)
                         .setTitle("Excluir publicação")
                         .setMessage("Deseja realmente remover esta publicação do seu feed?")
@@ -124,26 +157,26 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
                         .show();
             });
         } else {
-            holder.btnOpcoesPostagem.setVisibility(View.GONE);
+            pHolder.btnOpcoesPostagem.setVisibility(View.GONE);
         }
 
         // Exibir card de filme/série se houver
         if (item.getTituloFilme() != null && !item.getTituloFilme().isEmpty()) {
-            holder.containerFilme.setVisibility(View.VISIBLE);
-            holder.tvTituloFilme.setText(item.getTituloFilme());
+            pHolder.containerFilme.setVisibility(View.VISIBLE);
+            pHolder.tvTituloFilme.setText(item.getTituloFilme());
             if (item.getNota() > 0) {
-                holder.tvNotaPostagem.setText(String.format(Locale.getDefault(), "Nota: ★ %.1f", item.getNota()));
-                holder.tvNotaPostagem.setVisibility(View.VISIBLE);
+                pHolder.tvNotaPostagem.setText(String.format(Locale.getDefault(), "Nota: ★ %.1f", item.getNota()));
+                pHolder.tvNotaPostagem.setVisibility(View.VISIBLE);
             } else {
-                holder.tvNotaPostagem.setVisibility(View.GONE);
+                pHolder.tvNotaPostagem.setVisibility(View.GONE);
             }
             if (item.getPosterUrl() != null && !item.getPosterUrl().isEmpty()) {
-                Glide.with(context).load(item.getPosterUrl()).into(holder.imgPosterFilme);
+                Glide.with(context).load(item.getPosterUrl()).into(pHolder.imgPosterFilme);
             } else {
-                holder.imgPosterFilme.setImageResource(R.drawable.ic_bookmark);
+                pHolder.imgPosterFilme.setImageResource(R.drawable.ic_bookmark);
             }
         } else {
-            holder.containerFilme.setVisibility(View.GONE);
+            pHolder.containerFilme.setVisibility(View.GONE);
         }
 
         // Configuração da Barra de Métricas estilo Facebook com LiveData
@@ -153,36 +186,36 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
             socialRepo.contarCurtidas(item.getId()).observe(owner,
                     qtd -> {
                         int count = (qtd != null ? qtd : 0);
-                        holder.tvMetricaCurtidas.setText(String.format(Locale.getDefault(), "❤️ %d %s",
+                        pHolder.tvMetricaCurtidas.setText(String.format(Locale.getDefault(), "❤️ %d %s",
                                 count, count == 1 ? "curtida" : "curtidas"));
                     });
 
             socialRepo.contarComentarios(item.getId()).observe(owner,
                     qtd -> {
                         int count = (qtd != null ? qtd : 0);
-                        holder.tvMetricaComentarios.setText(String.format(Locale.getDefault(), "%d %s",
+                        pHolder.tvMetricaComentarios.setText(String.format(Locale.getDefault(), "%d %s",
                                 count, count == 1 ? "comentário" : "comentários"));
                     });
 
             if (usuarioIdLogado != 0) {
                 socialRepo.isCurtido(item.getId(), usuarioIdLogado).observe(owner, qtd -> {
                     boolean curtiu = (qtd != null && qtd > 0);
-                    holder.imgCurtir.setImageResource(curtiu ? R.drawable.ic_favorite_filled : R.drawable.ic_favorite_border);
-                    holder.tvLabelCurtir.setTextColor(context.getColor(curtiu ? com.google.android.material.R.color.design_default_color_error : com.google.android.material.R.color.design_default_color_primary));
+                    pHolder.imgCurtir.setImageResource(curtiu ? R.drawable.ic_favorite_filled : R.drawable.ic_favorite_border);
+                    pHolder.tvLabelCurtir.setTextColor(context.getColor(curtiu ? com.google.android.material.R.color.design_default_color_error : com.google.android.material.R.color.design_default_color_primary));
                 });
             }
         }
 
-        holder.btnCurtir.setOnClickListener(v -> {
+        pHolder.btnCurtir.setOnClickListener(v -> {
             if (usuarioIdLogado != 0) {
                 socialRepo.alternarCurtida(item.getId(), usuarioIdLogado, null);
             }
         });
 
-        holder.btnComentar.setOnClickListener(v -> abrirComentarios(context, item));
+        pHolder.btnComentar.setOnClickListener(v -> abrirComentarios(context, item));
 
         // Ação de Compartilhamento NATIVO
-        holder.btnCompartilhar.setOnClickListener(v -> {
+        pHolder.btnCompartilhar.setOnClickListener(v -> {
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
             StringBuilder sb = new StringBuilder();
@@ -207,6 +240,15 @@ public class PostagemAdapter extends RecyclerView.Adapter<PostagemAdapter.Postag
     @Override
     public int getItemCount() {
         return lista.size();
+    }
+
+    static class NativeAdViewHolder extends RecyclerView.ViewHolder {
+        Button btnAdAcao;
+
+        public NativeAdViewHolder(@NonNull View itemView) {
+            super(itemView);
+            btnAdAcao = itemView.findViewById(R.id.btnAdAcao);
+        }
     }
 
     static class PostagemViewHolder extends RecyclerView.ViewHolder {
