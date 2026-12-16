@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,10 +22,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.projeto.catalogo.R;
+import com.projeto.catalogo.data.ItemRepository;
 import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.util.Sessao;
 
-/** Tela de busca: mostra recomendados personalizados, o que está em alta e pesquisa filmes/séries no TMDB. */
+import java.util.List;
+
+/** Tela de busca: mostra recomendados personalizados, o que está em alta, jogos RAWG e busca por vibe. */
 public class BuscaFragment extends Fragment {
 
     private BuscaViewModel vm;
@@ -50,6 +54,7 @@ public class BuscaFragment extends Fragment {
         View containerRecomendados = view.findViewById(R.id.containerRecomendados);
         RecyclerView recyclerRecomendados = view.findViewById(R.id.recyclerRecomendados);
         ChipGroup chipGroupCategorias = view.findViewById(R.id.chipGroupCategorias);
+        ChipGroup chipGroupVibes = view.findViewById(R.id.chipGroupVibesExplorar);
 
         if (cardMatchAmigos != null) {
             cardMatchAmigos.setOnClickListener(v -> startActivity(new Intent(requireContext(), MatchLobbyActivity.class)));
@@ -89,6 +94,19 @@ public class BuscaFragment extends Fragment {
                     int checkedId = checkedIds.get(0);
                     if (checkedId == R.id.chipTudo) {
                         vm.carregarEmAlta();
+                    } else if (checkedId == R.id.chipJogos) {
+                        ItemRepository.getInstance(requireContext()).jogosEmAlta(new ItemRepository.Resultado<List<ItemSalvo>>() {
+                            @Override
+                            public void onSucesso(List<ItemSalvo> dado) {
+                                adapter.setItens(dado);
+                                tvSecao.setText("🎮 Jogos em Alta (RAWG API)");
+                            }
+
+                            @Override
+                            public void onErro(String mensagem) {
+                                Toast.makeText(requireContext(), mensagem, Toast.LENGTH_SHORT).show();
+                            }
+                        });
                     } else if (checkedId == R.id.chipFilmes) {
                         vm.buscar("filmes");
                     } else if (checkedId == R.id.chipSeries) {
@@ -101,6 +119,23 @@ public class BuscaFragment extends Fragment {
                         vm.buscar("terror");
                     } else if (checkedId == R.id.chipComedia) {
                         vm.buscar("comédia");
+                    }
+                }
+            });
+        }
+
+        if (chipGroupVibes != null) {
+            chipGroupVibes.setOnCheckedStateChangeListener((group, checkedIds) -> {
+                if (!checkedIds.isEmpty()) {
+                    int id = checkedIds.get(0);
+                    if (id == R.id.chipVibeDesligar) {
+                        vm.buscar("comédia leve");
+                    } else if (id == R.id.chipVibeMindblow) {
+                        vm.buscar("suspense reviravolta");
+                    } else if (id == R.id.chipVibeCurto) {
+                        vm.buscar("curta metragem");
+                    } else if (id == R.id.chipVibeAcompanhado) {
+                        vm.buscar("família aventura");
                     }
                 }
             });

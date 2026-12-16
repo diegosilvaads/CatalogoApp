@@ -8,8 +8,8 @@ import androidx.room.PrimaryKey;
 import java.io.Serializable;
 
 /**
- * Título (filme ou série) salvo na lista de um usuário.
- * Também é usado como modelo de exibição para resultados da API (id = 0, status = null).
+ * Título (filme, série ou jogo) salvo na lista de um usuário.
+ * Também é usado como modelo de exibição para resultados das APIs (id = 0, status = null).
  * A combinação (userId, tmdbId, tipo) é única: não há títulos duplicados por usuário.
  */
 @Entity(tableName = "itens",
@@ -18,6 +18,7 @@ public class ItemSalvo implements Serializable {
 
     public static final String TIPO_FILME = "movie";
     public static final String TIPO_SERIE = "tv";
+    public static final String TIPO_JOGO = "game";
 
     @PrimaryKey(autoGenerate = true)
     private long id;
@@ -35,13 +36,16 @@ public class ItemSalvo implements Serializable {
     private String status;       // FAVORITO, QUERO_VER, ASSISTIDO (null se ainda não salvo)
     private float notaPessoal;   // 0 a 10
     private String comentario;
+    private String tagSensacao;  // Reação emocional no Termômetro (ex: "🤯 Explodiu a cabeça")
     private long dataAdicao;
 
     public ItemSalvo() {
     }
 
     public String getTipoRotulo() {
-        return TIPO_FILME.equals(tipo) ? "Filme" : "Série";
+        if (TIPO_JOGO.equals(tipo)) return "Jogo";
+        if (TIPO_SERIE.equals(tipo)) return "Série";
+        return "Filme";
     }
 
     public boolean estaSalvo() {
@@ -84,6 +88,9 @@ public class ItemSalvo implements Serializable {
 
     public String getComentario() { return comentario; }
     public void setComentario(String comentario) { this.comentario = comentario; }
+
+    public String getTagSensacao() { return tagSensacao; }
+    public void setTagSensacao(String tagSensacao) { this.tagSensacao = tagSensacao; }
 
     public long getDataAdicao() { return dataAdicao; }
     public void setDataAdicao(long dataAdicao) { this.dataAdicao = dataAdicao; }

@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -18,6 +19,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -35,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Tela de detalhes imersiva do filme/série com backdrop, Onde Assistir (BR), Elenco e Ações Sociais. */
+/** Tela de detalhes imersiva do filme/série/jogo com Termômetro de Emoção e Ações Sociais. */
 public class DetalhesActivity extends AppCompatActivity {
 
     public static final String EXTRA_ITEM = "item";
@@ -60,10 +63,13 @@ public class DetalhesActivity extends AppCompatActivity {
     private CastAdapter castAdapter;
 
     private RadioGroup rgStatus;
+    private RadioButton rbQueroVer;
+    private RadioButton rbAssistido;
     private RatingBar ratingBar;
     private TextView tvNota;
     private TextInputLayout layoutComentario;
     private TextInputEditText campoComentario;
+    private ChipGroup chipGroupTermometro;
     private Button btnSalvar;
     private Button btnRemover;
     private View btnCriarResenhaSocial;
@@ -99,10 +105,13 @@ public class DetalhesActivity extends AppCompatActivity {
         tvSemProvedores = findViewById(R.id.tvSemProvedores);
 
         rgStatus = findViewById(R.id.rgStatus);
+        rbQueroVer = findViewById(R.id.rbQueroVer);
+        rbAssistido = findViewById(R.id.rbAssistido);
         ratingBar = findViewById(R.id.ratingBar);
         tvNota = findViewById(R.id.tvNota);
         layoutComentario = findViewById(R.id.layoutComentario);
         campoComentario = findViewById(R.id.campoComentario);
+        chipGroupTermometro = findViewById(R.id.chipGroupTermometro);
         btnSalvar = findViewById(R.id.btnSalvar);
         btnRemover = findViewById(R.id.btnRemover);
         btnCriarResenhaSocial = findViewById(R.id.btnCriarResenhaSocial);
@@ -117,8 +126,18 @@ public class DetalhesActivity extends AppCompatActivity {
         recyclerElenco.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         recyclerElenco.setAdapter(castAdapter);
 
+        if (ItemSalvo.TIPO_JOGO.equals(item.getTipo())) {
+            rbQueroVer.setText("Quero jogar");
+            rbAssistido.setText("Zerado");
+        }
+
         preencherDadosIniciais();
-        carregarDetalhesCompletosTMDB();
+        if (!ItemSalvo.TIPO_JOGO.equals(item.getTipo())) {
+            carregarDetalhesCompletosTMDB();
+        } else {
+            cardOndeAssistir.setVisibility(View.GONE);
+            findViewById(R.id.recyclerElenco).setVisibility(View.GONE);
+        }
 
         btnExpandirSinopse.setOnClickListener(v -> alternarExpansaoSinopse());
         atualizarTextoNota(0f);
@@ -158,12 +177,16 @@ public class DetalhesActivity extends AppCompatActivity {
         if (item.getNotaTmdb() <= 0.0) {
             tvBadgeTmdb.setText("⏳ Em breve");
         } else {
-            tvBadgeTmdb.setText(String.format(Locale.getDefault(), "★ %.1f TMDB", item.getNotaTmdb()));
+            tvBadgeTmdb.setText(String.format(Locale.getDefault(), "★ %.1f %s", item.getNotaTmdb(),
+                    ItemSalvo.TIPO_JOGO.equals(item.getTipo()) ? "RAWG" : "TMDB"));
         }
 
         String sinopse = item.getSinopse();
         tvSinopse.setText(sinopse == null || sinopse.trim().isEmpty() ? "Sem sinopse disponível." : sinopse);
         Glide.with(this).load(item.getPosterUrl()).into(imgPoster);
+        if (ItemSalvo.TIPO_JOGO.equals(item.getTipo())) {
+            Glide.with(this).load(item.getPosterUrl()).into(imgBackdrop);
+        }
     }
 
     private void carregarDetalhesCompletosTMDB() {
@@ -191,20 +214,17 @@ public class DetalhesActivity extends AppCompatActivity {
                     tvGeneros.setVisibility(View.VISIBLE);
                 }
 
-                // Configurar Trailer
                 String trailerKey = res.getTrailerKey();
                 if (trailerKey != null && !trailerKey.isEmpty()) {
                     btnAssistirTrailer.setVisibility(View.VISIBLE);
                     btnAssistirTrailer.setOnClickListener(v -> abrirYouTube(trailerKey));
                 }
 
-                // Configurar Elenco
                 List<TmdbCast> elenco = res.getElencoPrincipal();
                 if (elenco != null && !elenco.isEmpty()) {
                     castAdapter.setElenco(elenco);
                 }
 
-                // Configurar Onde Assistir BR
                 TmdbWatchProvidersResponse.RegionProviders br = res.getProvedoresBrasil();
                 if (br != null) {
                     List<TmdbProvider> provedores = br.getTodosUnicos();
@@ -275,6 +295,26 @@ public class DetalhesActivity extends AppCompatActivity {
         ratingBar.setRating(dado.getNotaPessoal() / 2f);
         campoComentario.setText(dado.getComentario());
         btnRemover.setVisibility(View.VISIBLE);
+
+        if (dado.getTagSensacao() != null && chipGroupTermometro != null) {
+            for (int i = 0; i < chipGroupTermometro.getChildCount(); i++) {
+                Chip chip = (Chip) chipGroupTermometro.getChildAt(i);
+                if (chip != null && dado.getTagSensacao().equals(chip.getText().toString())) {
+                    chip.setChecked(true);
+                    break;
+                }
+            }
+        }
+    }
+
+    private String obterSensacaoSelecionada() {
+        if (chipGroupTermometro == null) return null;
+        int checkedId = chipGroupTermometro.getCheckedChipId();
+        if (checkedId != -1) {
+            Chip chip = findViewById(checkedId);
+            if (chip != null) return chip.getText().toString();
+        }
+        return null;
     }
 
     private void atualizarTextoNota(float nota) {
@@ -295,6 +335,7 @@ public class DetalhesActivity extends AppCompatActivity {
 
         String status = statusSelecionado();
         alvo.setStatus(status);
+        alvo.setTagSensacao(obterSensacaoSelecionada());
 
         if (StatusItem.ASSISTIDO.equals(status)) {
             alvo.setNotaPessoal(ratingBar.getRating() * 2f);

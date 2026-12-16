@@ -16,6 +16,9 @@ import com.projeto.catalogo.data.remote.TmdbResponse;
 import com.projeto.catalogo.data.remote.TmdbResult;
 import com.projeto.catalogo.data.remote.TmdbVideoResponse;
 import com.projeto.catalogo.data.remote.TmdbVideoResult;
+import com.projeto.catalogo.data.remote.rawg.RawgClient;
+import com.projeto.catalogo.data.remote.rawg.RawgGameResult;
+import com.projeto.catalogo.data.remote.rawg.RawgResponse;
 import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.model.StatusItem;
 
@@ -31,7 +34,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Ponto único de acesso aos dados: API do TMDB (remoto) e Room (local).
+ * Ponto único de acesso aos dados: APIs do TMDB, RAWG (remoto) e Room (local).
  * Aplica as regras de negócio de persistência (sem duplicatas, nota entre 0 e 10, etc.).
  */
 public class ItemRepository {
@@ -66,11 +69,57 @@ public class ItemRepository {
         return instancia;
     }
 
-    // ---------------------------------------------------------------- API (TMDB)
+    // ---------------------------------------------------------------- API (TMDB & RAWG)
 
     public void emAlta(Resultado<List<ItemSalvo>> resultado) {
         if (!chaveConfigurada(resultado)) return;
         api.emAlta(BuildConfig.TMDB_API_KEY, IDIOMA).enqueue(callback(resultado));
+    }
+
+    public void jogosEmAlta(Resultado<List<ItemSalvo>> resultado) {
+        RawgClient.getApi().jogosEmAlta(RawgClient.RAWG_KEY, "-added", 20)
+                .enqueue(new Callback<RawgResponse>() {
+                    @Override
+                    public void onResponse(Call<RawgResponse> call, Response<RawgResponse> response) {
+                        if (response.isSuccessful() && response.body() != null && response.body().getResults() != null) {
+                            List<ItemSalvo> itens = new ArrayList<>();
+                            for (RawgGameResult g : response.body().getResults()) {
+                                itens.add(g.paraItemSalvo());
+                            }
+                            resultado.onSucesso(itens);
+                        } else {
+                            resultado.onErro("Erro ao carregar jogos da RAWG API.");
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RawgResponse> call, Throwable t) {
+                        resultado.onErro("Sem conexão para carregar jogos.");
+                    }
+                });
+    }
+
+    public void buscarJogos(String texto, Resultado<List<ItemSalvo>> resultado) {
+        RawgClient.getApi().buscarJogos(texto, RawgClient.RAWG_KEY, 20)
+                .enqueue(new Callback<RawgResponse>() {
+                    @Override
+                    public void onResponse(Call<RawgResponse> call, Response<RawgResponse> response) {
+                        if (response.isSuccessful() && response.body() != null && response.body().getResults() != null) {
+                            List<ItemSalvo> itens = new ArrayList<>();
+                            for (RawgGameResult g : response.body().getResults()) {
+                                itens.add(g.paraItemSalvo());
+                            }
+                            resultado.onSucesso(itens);
+                        } else {
+                            resultado.onErro("Nenhum jogo encontrado.");
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RawgResponse> call, Throwable t) {
+                        resultado.onErro("Erro ao buscar jogos.");
+                    }
+                });
     }
 
     public void buscar(String texto, Resultado<List<ItemSalvo>> resultado) {
