@@ -31,6 +31,18 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Widget para Tela Inicial do Android (4x2) -->
+        <receiver
+            android:name=".widget.MeuCatalogoWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
         <activity
             android:name=".ui.LoginActivity"
             android:exported="true">
@@ -49,6 +61,8 @@
         <activity android:name=".ui.NotificacoesActivity" android:exported="false" />
         <activity android:name=".ui.MatchLobbyActivity" android:exported="false" />
         <activity android:name=".ui.MatchSwipeActivity" android:exported="false" />
+        <activity android:name=".ui.CriarClubeActivity" android:exported="false" />
+        <activity android:name=".ui.ClubeDetalhesActivity" android:exported="false" />
     </application>
 
 </manifest>

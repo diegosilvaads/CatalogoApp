@@ -37,6 +37,8 @@ public class ItemSalvo implements Serializable {
     private float notaPessoal;   // 0 a 10
     private String comentario;
     private String tagSensacao;  // Reação emocional no Termômetro (ex: "🤯 Explodiu a cabeça")
+    private String vistoComQuem; // Diário Afetivo: nome ou ID do amigo
+    private String vistoOnde;    // Diário Afetivo: Casa, Cinema, Co-op, Viagem
     private long dataAdicao;
 
     public ItemSalvo() {
@@ -91,6 +93,12 @@ public class ItemSalvo implements Serializable {
 
     public String getTagSensacao() { return tagSensacao; }
     public void setTagSensacao(String tagSensacao) { this.tagSensacao = tagSensacao; }
+
+    public String getVistoComQuem() { return vistoComQuem; }
+    public void setVistoComQuem(String vistoComQuem) { this.vistoComQuem = vistoComQuem; }
+
+    public String getVistoOnde() { return vistoOnde; }
+    public void setVistoOnde(String vistoOnde) { this.vistoOnde = vistoOnde; }
 
     public long getDataAdicao() { return dataAdicao; }
     public void setDataAdicao(long dataAdicao) { this.dataAdicao = dataAdicao; }
