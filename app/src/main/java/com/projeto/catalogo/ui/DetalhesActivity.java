@@ -34,7 +34,6 @@ import com.projeto.catalogo.model.ItemSalvo;
 import com.projeto.catalogo.model.StatusItem;
 import com.projeto.catalogo.util.Sessao;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
