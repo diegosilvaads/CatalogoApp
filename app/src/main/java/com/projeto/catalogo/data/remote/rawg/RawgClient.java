@@ -5,11 +5,11 @@ import okhttp3.Request;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/** Cliente Retrofit para consumir a RAWG Video Games API com User-Agent e cabeçalhos apropriados. */
+/** Cliente Retrofit para consumir a RAWG Video Games API com a chave do usuário. */
 public final class RawgClient {
 
     private static final String BASE_URL = "https://api.rawg.io/api/";
-    public static final String RAWG_KEY = "9b646271c77f48039c3ad8bc9d2551cf";
+    public static final String RAWG_KEY = "fe1c87070f3140a197cabceb72c4f2cd";
 
     private static RawgApi api;
 
