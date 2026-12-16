@@ -15,7 +15,15 @@ public final class StatusItem {
     }
 
     public static String rotulo(String status) {
+        return rotulo(status, null);
+    }
+
+    public static String rotulo(String status, String tipo) {
         if (FAVORITO.equals(status)) return "Favorito";
+        if (ItemSalvo.TIPO_JOGO.equals(tipo)) {
+            if (ASSISTIDO.equals(status)) return "Zerado";
+            return "Quero jogar";
+        }
         if (ASSISTIDO.equals(status)) return "Assistido";
         return "Quero ver";
     }
