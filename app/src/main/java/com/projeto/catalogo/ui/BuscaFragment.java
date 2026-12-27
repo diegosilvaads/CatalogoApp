@@ -65,6 +65,7 @@ public class BuscaFragment extends Fragment {
         RecyclerView recycler = view.findViewById(R.id.recycler);
 
         View cardMatchAmigos = view.findViewById(R.id.cardMatchAmigos);
+        View cardCinemasMapa = view.findViewById(R.id.cardCinemasMapa);
         View containerRecomendados = view.findViewById(R.id.containerRecomendados);
         RecyclerView recyclerRecomendados = view.findViewById(R.id.recyclerRecomendados);
 
@@ -74,6 +75,10 @@ public class BuscaFragment extends Fragment {
 
         if (cardMatchAmigos != null) {
             cardMatchAmigos.setOnClickListener(v -> startActivity(new Intent(requireContext(), MatchLobbyActivity.class)));
+        }
+
+        if (cardCinemasMapa != null) {
+            cardCinemasMapa.setOnClickListener(v -> startActivity(new Intent(requireContext(), CinemaMapActivity.class)));
         }
 
         adapter = new ItemAdapter(this::abrirDetalhes);

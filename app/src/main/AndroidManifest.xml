@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -20,6 +22,11 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713"/>
+
+        <!-- Chave do Google Maps API -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDemoKeyForMeuCatalogoCinemaMap"/>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -63,6 +70,7 @@
         <activity android:name=".ui.MatchSwipeActivity" android:exported="false" />
         <activity android:name=".ui.CriarClubeActivity" android:exported="false" />
         <activity android:name=".ui.ClubeDetalhesActivity" android:exported="false" />
+        <activity android:name=".ui.CinemaMapActivity" android:exported="false" />
     </application>
 
 </manifest>
