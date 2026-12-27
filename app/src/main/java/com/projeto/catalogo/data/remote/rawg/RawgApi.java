@@ -13,6 +13,11 @@ public interface RawgApi {
                                    @Query("page_size") int pageSize);
 
     @GET("games")
+    Call<RawgResponse> jogosPorGenero(@Query("genres") String generoSlug,
+                                      @Query("key") String apiKey,
+                                      @Query("page_size") int pageSize);
+
+    @GET("games")
     Call<RawgResponse> buscarJogos(@Query("search") String query,
                                    @Query("key") String apiKey,
                                    @Query("page_size") int pageSize);

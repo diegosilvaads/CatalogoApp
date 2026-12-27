@@ -99,6 +99,41 @@ public class ItemRepository {
                 });
     }
 
+    public void buscarFilmesPorGenero(String generoId, Resultado<List<ItemSalvo>> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        api.descobrirFilmesPorGenero(BuildConfig.TMDB_API_KEY, IDIOMA, generoId, "popularity.desc")
+                .enqueue(callback(resultado));
+    }
+
+    public void buscarSeriesPorGenero(String generoId, Resultado<List<ItemSalvo>> resultado) {
+        if (!chaveConfigurada(resultado)) return;
+        api.descobrirSeriesPorGenero(BuildConfig.TMDB_API_KEY, IDIOMA, generoId, "popularity.desc")
+                .enqueue(callback(resultado));
+    }
+
+    public void buscarJogosPorGenero(String generoSlug, Resultado<List<ItemSalvo>> resultado) {
+        RawgClient.getApi().jogosPorGenero(generoSlug, RawgClient.RAWG_KEY, 20)
+                .enqueue(new Callback<RawgResponse>() {
+                    @Override
+                    public void onResponse(Call<RawgResponse> call, Response<RawgResponse> response) {
+                        if (response.isSuccessful() && response.body() != null && response.body().getResults() != null && !response.body().getResults().isEmpty()) {
+                            List<ItemSalvo> itens = new ArrayList<>();
+                            for (RawgGameResult g : response.body().getResults()) {
+                                itens.add(g.paraItemSalvo());
+                            }
+                            resultado.onSucesso(itens);
+                        } else {
+                            resultado.onSucesso(obterJogosEmDestaqueFallback());
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RawgResponse> call, Throwable t) {
+                        resultado.onSucesso(obterJogosEmDestaqueFallback());
+                    }
+                });
+    }
+
     private List<ItemSalvo> obterJogosEmDestaqueFallback() {
         List<ItemSalvo> lista = new ArrayList<>();
 

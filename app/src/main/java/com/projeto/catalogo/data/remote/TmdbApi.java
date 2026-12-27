@@ -23,6 +23,18 @@ public interface TmdbApi {
                                        @Query("with_watch_providers") String provedores,
                                        @Query("sort_by") String ordenacao);
 
+    @GET("discover/movie")
+    Call<TmdbResponse> descobrirFilmesPorGenero(@Query("api_key") String chave,
+                                               @Query("language") String idioma,
+                                               @Query("with_genres") String generoId,
+                                               @Query("sort_by") String ordenacao);
+
+    @GET("discover/tv")
+    Call<TmdbResponse> descobrirSeriesPorGenero(@Query("api_key") String chave,
+                                               @Query("language") String idioma,
+                                               @Query("with_genres") String generoId,
+                                               @Query("sort_by") String ordenacao);
+
     @GET("movie/{movie_id}")
     Call<TmdbDetalhesResponse> buscarDetalhesFilme(@Path("movie_id") int idFilme,
                                                   @Query("api_key") String chave,
