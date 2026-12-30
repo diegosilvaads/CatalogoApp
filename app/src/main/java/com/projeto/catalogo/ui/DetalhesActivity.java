@@ -37,7 +37,7 @@ import com.projeto.catalogo.util.Sessao;
 import java.util.List;
 import java.util.Locale;
 
-/** Tela de detalhes imersiva do filme/série/jogo com Termômetro de Emoção e Ações Sociais. */
+/** Tela de detalhes imersiva do filme/série/jogo com Termômetro de Emoção, CineChat e Ações Sociais. */
 public class DetalhesActivity extends AppCompatActivity {
 
     public static final String EXTRA_ITEM = "item";
@@ -264,6 +264,13 @@ public class DetalhesActivity extends AppCompatActivity {
         String texto = "Confira " + item.getTitulo() + " (" + item.getTipoRotulo() + ") no aplicativo Meu Catálogo!";
         shareIntent.putExtra(Intent.EXTRA_TEXT, texto);
         startActivity(Intent.createChooser(shareIntent, "Compartilhar título via"));
+    }
+
+    private void recomendarViaChat() {
+        Intent intent = new Intent(this, ConversasActivity.class);
+        intent.putExtra("EXTRA_TITULO_RECOMENDADO", item.getTitulo());
+        intent.putExtra("EXTRA_POSTER_RECOMENDADO", item.getPosterUrl());
+        startActivity(intent);
     }
 
     private void irParaCriarResenhaSocial() {

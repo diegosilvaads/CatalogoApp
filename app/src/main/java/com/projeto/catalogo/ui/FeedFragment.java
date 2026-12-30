@@ -16,13 +16,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.projeto.catalogo.R;
 import com.projeto.catalogo.data.SocialRepository;
+import com.projeto.catalogo.data.local.AppDatabase;
+import com.projeto.catalogo.model.CineStory;
 import com.projeto.catalogo.util.Sessao;
 
-/** Fragmento do Feed Social comunitário estilo Facebook. */
+/** Fragmento do Feed Social comunitário estilo Facebook com CineStories de 24h. */
 public class FeedFragment extends Fragment {
 
     private SocialRepository socialRepo;
     private PostagemAdapter adapter;
+    private CineStoryAdapter storyAdapter;
     private TextView tvVazioFeed;
 
     @Nullable
@@ -40,6 +43,7 @@ public class FeedFragment extends Fragment {
 
         tvVazioFeed = view.findViewById(R.id.tvVazioFeed);
         RecyclerView recyclerFeed = view.findViewById(R.id.recyclerFeed);
+        RecyclerView recyclerStories = view.findViewById(R.id.recyclerStoriesFeed);
         FloatingActionButton fabNovaPostagem = view.findViewById(R.id.fabNovaPostagem);
         View cardCriarPostagemTop = view.findViewById(R.id.cardCriarPostagemTop);
         TextView tvPrompt = view.findViewById(R.id.tvPromptCriarPostagem);
@@ -50,6 +54,28 @@ public class FeedFragment extends Fragment {
 
         if (tvPrompt != null && !meuNome.isEmpty()) {
             tvPrompt.setText("No que você está pensando, " + meuNome.split(" ")[0] + "?");
+        }
+
+        // Configuração dos CineStories 24h no topo do Feed
+        if (recyclerStories != null) {
+            storyAdapter = new CineStoryAdapter(new CineStoryAdapter.OnStoryClickListener() {
+                @Override
+                public void onStoryClick(CineStory story) {
+                    Intent intent = new Intent(requireContext(), CineStoryViewerActivity.class);
+                    intent.putExtra(CineStoryViewerActivity.EXTRA_STORY, story);
+                    startActivity(intent);
+                }
+
+                @Override
+                public void onCriarStoryClick() {
+                    startActivity(new Intent(requireContext(), CriarCineStoryActivity.class));
+                }
+            });
+            recyclerStories.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+            recyclerStories.setAdapter(storyAdapter);
+
+            AppDatabase.getInstance(requireContext()).cineStoryDao().listarStoriesAtivos(System.currentTimeMillis())
+                    .observe(getViewLifecycleOwner(), lista -> storyAdapter.setStories(lista));
         }
 
         adapter = new PostagemAdapter(usuarioId -> {

@@ -71,6 +71,10 @@
         <activity android:name=".ui.CriarClubeActivity" android:exported="false" />
         <activity android:name=".ui.ClubeDetalhesActivity" android:exported="false" />
         <activity android:name=".ui.CinemaMapActivity" android:exported="false" />
+        <activity android:name=".ui.CriarCineStoryActivity" android:exported="false" />
+        <activity android:name=".ui.CineStoryViewerActivity" android:exported="false" />
+        <activity android:name=".ui.ConversasActivity" android:exported="false" />
+        <activity android:name=".ui.ChatPrivadoActivity" android:exported="false" />
     </application>
 
 </manifest>

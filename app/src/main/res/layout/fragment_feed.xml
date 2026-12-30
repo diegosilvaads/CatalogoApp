@@ -6,6 +6,15 @@
     android:background="@color/bg_primary"
     android:orientation="vertical">
 
+    <!-- Carrossel de CineStories (24h) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerStoriesFeed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp" />
+
     <!-- Caixa Estilo Mídia Social "O que você assistiu recentemente?" -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardCriarPostagemTop"
